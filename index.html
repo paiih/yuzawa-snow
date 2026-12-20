@@ -13,8 +13,10 @@
   .overview { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
   .ov-item { display: flex; align-items: center; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; overflow: hidden; }
   .ov-label { background: #e8f0f7; font-weight: 700; padding: 10px 12px; white-space: nowrap; }
-  .ov-data { flex: 1; text-align: center; padding: 10px 8px; }
+  .ov-data { flex: 1; text-align: center; padding: 10px 8px; line-height: 1.55; }
   .ov-data b { font-size: 1.15rem; }
+  .ov-sub { font-size: .85em; color: #5a7186; }
+  .ov-line { display: inline; }
   .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: 8px 6px; border-bottom: 1px solid #e6eef5; font-size: .95rem; }
@@ -41,11 +43,24 @@
     .overview { grid-template-columns: repeat(3, 1fr); }
     .ov-item { flex-direction: column; align-items: stretch; }
     .ov-label { text-align: center; font-size: .9rem; padding: 8px; }
+    .ov-data { display: flex; flex-direction: column; justify-content: center; }
+    .ov-line { display: block; }
+    .ov-sep { display: none; }
     .ov-data b { font-size: 1.35rem; }
     .ja { display: block; }
+    .resorts-table { table-layout: fixed; }
+    .resorts-table th:nth-child(1), .resorts-table tr.resort td:nth-child(1) { width: 24%; }
+    .resorts-table th:nth-child(2), .resorts-table tr.resort td:nth-child(2) { width: 10%; }
+    .resorts-table th:nth-child(3), .resorts-table tr.resort td:nth-child(3) { width: 11%; }
+    .resorts-table th:nth-child(4), .resorts-table tr.resort td:nth-child(4) { width: 10%; }
+    .resorts-table th:nth-child(5), .resorts-table tr.resort td:nth-child(5) { width: 11%; }
+    .resorts-table th:nth-child(6), .resorts-table tr.resort td:nth-child(6) { width: 12%; }
+    .resorts-table th:nth-child(7), .resorts-table tr.resort td:nth-child(7) { width: 12%; }
+    .resorts-table th:nth-child(8), .resorts-table tr.resort td:nth-child(8) { width: 10%; }
   }
   @media (min-width: 1024px) {
     .ja { display: inline; margin-left: 6px; }
+    td.name { white-space: nowrap; }
   }
 </style>
 </head>
@@ -55,7 +70,7 @@
   <div class="updated" id="updated">載入中…</div>
   <section class="overview" id="overview"></section>
   <div class="table-wrap">
-    <table>
+    <table class="resorts-table">
       <thead><tr>
         <th style="text-align:left">雪場</th><th>狀態</th><th>山麓/頂</th><th>24h</th><th>雪道</th><th>3日預測</th><th>7日預測</th><th>影像</th>
       </tr></thead>
@@ -85,8 +100,8 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const th = d.townHall || {};
   document.getElementById("overview").innerHTML = [
     ["已開場數", "<b>" + openCount + "/" + d.resorts.length + "</b> 場"],
-    ["町役場觀測", "積雪 <b>" + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + "<br>本季最高 " + cm(th.seasonMaxCm) + "・" + v(th.tempC) + "°C (" + esc(th.observedAtJst) + ")"],
-    ["岩原預測", "未來3日 <b>" + cm(iw.forecast3dCm) + "</b>・7日 <b>" + cm(iw.forecast7dCm) + "</b>"]
+    ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方觀測：' + esc(th.observedAtJst) + "</span>"],
+    ["岩原預測", '<span class="ov-line">未來3日 <b>' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b>' + cm(iw.forecast7dCm) + "</b></span>"]
   ].map(([label, data]) =>
     '<div class="ov-item"><div class="ov-label">' + label + '</div><div class="ov-data">' + data + "</div></div>"
   ).join("");
