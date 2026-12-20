@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-20 18:31",
+  "asOfJst": "2026-12-20 19:09",
   "forecast": [
     {
       "date": "2026-12-21",
@@ -51,6 +51,7 @@
       "weather": "雪"
     }
   ],
+  "forecastPublishedAtJst": "2026-12-20 16:00",
   "forecastSourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
   "resorts": [
     {

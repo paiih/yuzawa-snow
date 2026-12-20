@@ -15,7 +15,7 @@
   .ov-label { background: #e8f0f7; font-weight: 700; padding: 10px 12px; white-space: nowrap; }
   .ov-data { flex: 1; text-align: center; padding: 10px 8px; line-height: 1.55; }
   .ov-data b { font-size: 1.15rem; }
-  .ov-sub { font-size: .85em; color: #5a7186; }
+  .ov-sub { font-size: .85em; color: #5a7186; white-space: nowrap; }
   .ov-line { display: inline; }
   .ov-nowrap { white-space: nowrap; }
   .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; }
@@ -93,6 +93,7 @@ const v = x => (x === null || x === undefined) ? "—" : x;
 const cm = x => (x === null || x === undefined) ? "—" : x + "cm";
 const pair = (a, b, unit) => (a == null && b == null) ? "—" : v(a) + "/" + v(b) + (unit || "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mdhm = s => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(s || ""); return m ? m[1] + "/" + m[2] + " " + m[3] : "—"; };
 
 fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   document.getElementById("updated").textContent = "更新時間：" + d.asOfJst + " JST";
@@ -101,8 +102,8 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const th = d.townHall || {};
   document.getElementById("overview").innerHTML = [
     ["已開場數", '<span class="ov-line ov-nowrap"><b>' + openCount + "/" + d.resorts.length + "</b> 場</span>"],
-    ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方觀測：' + esc(th.observedAtJst) + "</span>"],
-    ["岩原預測", '<span class="ov-line">未來3日 <b>' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b>' + cm(iw.forecast7dCm) + "</b></span>"]
+    ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(th.observedAtJst) + "</span>"],
+    ["岩原預測", '<span class="ov-line">未來3日 <b>' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b>' + cm(iw.forecast7dCm) + '</b></span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(d.forecastPublishedAtJst) + "</span>"]
   ].map(([label, data]) =>
     '<div class="ov-item"><div class="ov-label">' + label + '</div><div class="ov-data">' + data + "</div></div>"
   ).join("");

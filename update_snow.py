@@ -3,7 +3,8 @@
 
 來源：
 - tenki.jp 各雪場頁（日本気象協会）：狀態、積雪、過去24小時降雪、
-  今日高低溫、明日與未來2週降雪預測、纜車/雪道總數。
+  今日高低溫、明日與未來2週降雪預測、纜車/雪道總數；
+  岩原頁「2週間天気…発表」發表時間存入 forecastPublishedAtJst。
 - 湯澤町役場積雪頁：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
 
 抓取或解析失敗的欄位保留 data.json 舊值，不清成 null；
@@ -119,6 +120,31 @@ def weather_zh(ja):
     )
 
 
+def forecast_published_at(day, hour, minute, today):
+    """由「N日HH:MM発表」推算發表日期，回傳 "YYYY-MM-DD HH:MM"。
+
+    發表日大於今天日期時視為上月（跨年時為去年12月）；
+    日期不存在（如2月30日）時往前一個月再試，仍不成立回傳 None。
+    """
+    if not (1 <= day <= 31 and 0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+    year, month = today.year, today.month
+    if day > today.day:
+        month -= 1
+        if month == 0:
+            year, month = year - 1, 12
+    for _ in range(2):
+        try:
+            datetime(year, month, day)
+        except ValueError:
+            month -= 1
+            if month == 0:
+                year, month = year - 1, 12
+            continue
+        return f"{year:04d}-{month:02d}-{day:02d} {hour:02d}:{minute:02d}"
+    return None
+
+
 def parse_tenki(text, today):
     """回傳 dict；解析不到的欄位不放進 dict（保留舊值）。"""
     result = {}
@@ -175,8 +201,15 @@ def parse_tenki(text, today):
             }
         )
 
-    # 未來2週預測（後天起）
-    header = re.search(r"2週間天気\s*\d+日\d+:\d+発表", text)
+    # 未來2週預測（後天起）；標題含發表時間，如「2週間天気20日16:00発表」
+    header = re.search(r"2週間天気\s*(\d{1,2})日\s*(\d{1,2}):(\d{2})発表", text)
+    if header:
+        published = forecast_published_at(
+            int(header.group(1)), int(header.group(2)),
+            int(header.group(3)), today,
+        )
+        if published:
+            result["forecastPublishedAtJst"] = published
     two_week = text[header.end():] if header else ""
     for m in re.finditer(
         r"(\d{1,2})月(\d{1,2})日\s*\(\s*[日月火水木金土]\s*\)\s*(?:[A-E]\s+)?(\S+)\s+"
@@ -259,11 +292,14 @@ def main():
             time.sleep(REQUEST_INTERVAL_SEC)
             continue
         forecast = parsed.pop("forecast", None)
+        published = parsed.pop("forecastPublishedAtJst", None)
         resort.update(parsed)
         resort["sourceUrl"] = url
         if resort["id"] == "iwappara" and forecast:
             data["forecast"] = forecast
             data["forecastSourceUrl"] = url
+        if resort["id"] == "iwappara" and published:
+            data["forecastPublishedAtJst"] = published
         successes.append(resort["id"])
         time.sleep(REQUEST_INTERVAL_SEC)
 
