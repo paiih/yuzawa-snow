@@ -11,6 +11,10 @@
 全部來源失敗時不寫檔並以非零狀態結束（workflow 不會 commit）。
 中里スノーウッド在 tenki.jp 無對應雪場頁（2026-12-20 查證），
 保留舊值不抓取。
+
+停止日期：2027 年 3 月底雪季結束，自動更新只到 2027-03-31（日本時間）
+全天為止。2027-04-01 00:00 JST 之後直接結束，不抓數據、不寫
+data.json；workflow 排程仍會觸發但無變更可 commit，實質停止更新。
 """
 
 import json
@@ -23,6 +27,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 JST = timezone(timedelta(hours=9))
+# 2027 年 3 月底雪季結束：2027-03-31 全天照常更新，
+# 2027-04-01 00:00 JST 之後停止抓取（見模組 docstring）。
+STOP_AT_JST = datetime(2027, 4, 1, 0, 0, tzinfo=JST)
 DATA_PATH = Path(__file__).resolve().parent / "data.json"
 USER_AGENT = "yuzawa-snow-updater/1.0 (+https://github.com/paiih/yuzawa-snow)"
 REQUEST_INTERVAL_SEC = 1.5
@@ -268,9 +275,20 @@ def parse_town_hall(text):
     return result
 
 
+def should_stop(now_jst):
+    """2027-04-01 00:00 JST 之後回傳 True（雪季結束，停止更新）。"""
+    return now_jst >= STOP_AT_JST
+
+
 def main():
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     now_jst = datetime.now(JST)
+    if should_stop(now_jst):
+        print(
+            f"stopped: {now_jst.strftime('%Y-%m-%d %H:%M')} JST 已過 "
+            "2027-03-31，雪季結束，不抓數據、不寫 data.json"
+        )
+        return 0
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     today = now_jst.date()
     successes = []
     failures = []
