@@ -37,6 +37,29 @@
   .bar-cell { min-width: 90px; }
   .bar { height: 10px; background: #7db8e8; border-radius: 5px; }
   footer { color: #5a7186; font-size: .85rem; margin-top: 18px; }
+  @media (max-width: 767.98px) {
+    /* 手機概覽：一張卡片三列，標籤欄依最長標籤自動寬、三列一致 */
+    .overview { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; overflow: hidden; }
+    .ov-item { display: contents; }
+    .ov-label { display: flex; align-items: center; position: relative; z-index: 1; }
+    .ov-data { min-width: 0; background: #fff; }
+    .ov-item:nth-child(n+2) > .ov-label,
+    .ov-item:nth-child(n+2) > .ov-data { border-top: 1px solid #dbe5ee; }
+    /* 固定行：每段一行不拆；岩原未來3日・7日同一行 */
+    .ov-line { display: block; white-space: nowrap; }
+    .ov-sep { display: none; }
+    .ov-line.ov-inline { display: inline; }
+    .ov-sep.ov-sep-inline { display: inline; }
+    /* 主表雪場欄 sticky：橫向捲動時固定，底色不透明 */
+    .resorts-table th:first-child,
+    .resorts-table tr.resort td.name { position: sticky; left: 0; border-right: 1px solid #e6eef5; }
+    .resorts-table th:first-child { background: #e8f0f7; z-index: 3; }
+    .resorts-table tr.resort td.name { background: #fff; z-index: 2; }
+    .resorts-table tr.pinned td.name { background: #fff; }
+    .resorts-table tr.resort:hover td.name { background: #f0f6fb; }
+    /* 詳情列不套 sticky，內容貼齊可視範圍左側不被遮住 */
+    .resorts-table tr.detail .detail-grid { position: sticky; left: 6px; max-width: calc(100vw - 48px); overflow-wrap: anywhere; }
+  }
   @media (min-width: 768px) {
     main { padding: 24px 20px 40px; }
     h1 { font-size: 1.9rem; }
@@ -105,7 +128,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   document.getElementById("overview").innerHTML = [
     ["已開場數", '<span class="ov-line ov-nowrap"><b>' + openCount + "/" + d.resorts.length + "</b> 場</span>"],
     ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(th.observedAtJst) + "</span>"],
-    ["岩原預測", '<span class="ov-line">未來3日 <b class="ov-blue">' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b class="ov-blue">' + cm(iw.forecast7dCm) + '</b></span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(d.forecastPublishedAtJst) + "</span>"]
+    ["岩原預測", '<span class="ov-line ov-inline">未來3日 <b class="ov-blue">' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep ov-sep-inline">・</span><span class="ov-line ov-inline">7日 <b class="ov-blue">' + cm(iw.forecast7dCm) + '</b></span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(d.forecastPublishedAtJst) + "</span>"]
   ].map(([label, data]) =>
     '<div class="ov-item"><div class="ov-label">' + label + '</div><div class="ov-data">' + data + "</div></div>"
   ).join("");
