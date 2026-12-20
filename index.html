@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>越後湯澤積雪情報</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans TC", sans-serif; background: #f4f7fa; color: #16324a; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 12px 32px; }
+  h1 { font-size: 1.5rem; margin: 4px 0 2px; }
+  .updated { color: #5a7186; font-size: .9rem; margin-bottom: 14px; }
+  .overview { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+  .ov-item { display: flex; align-items: center; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; overflow: hidden; }
+  .ov-label { background: #e8f0f7; font-weight: 700; padding: 10px 12px; white-space: nowrap; }
+  .ov-data { flex: 1; text-align: center; padding: 10px 8px; }
+  .ov-data b { font-size: 1.15rem; }
+  .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #e6eef5; font-size: .95rem; }
+  th { background: #e8f0f7; text-align: center; white-space: nowrap; }
+  td.num, td.center { text-align: center; white-space: nowrap; }
+  td.name { text-align: left; }
+  tr.resort { cursor: pointer; }
+  tr.resort:hover { background: #f0f6fb; }
+  tr.pinned td.name .zh { font-weight: 800; }
+  .ja { display: none; color: #5a7186; font-size: .8rem; font-weight: 400; }
+  .caret { color: #8aa3b8; font-size: .75rem; margin-left: 4px; }
+  tr.detail td { background: #f7fafc; font-size: .9rem; color: #33506a; }
+  .detail-grid { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  a { color: #0b6bcb; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+  .bar-cell { min-width: 90px; }
+  .bar { height: 10px; background: #7db8e8; border-radius: 5px; }
+  footer { color: #5a7186; font-size: .85rem; margin-top: 18px; }
+  @media (min-width: 768px) {
+    main { padding: 24px 20px 40px; }
+    h1 { font-size: 1.9rem; }
+    th, td { font-size: 1.05rem; padding: 10px 8px; }
+    .overview { grid-template-columns: repeat(3, 1fr); }
+    .ov-item { flex-direction: column; align-items: stretch; }
+    .ov-label { text-align: center; font-size: .9rem; padding: 8px; }
+    .ov-data b { font-size: 1.35rem; }
+    .ja { display: block; }
+  }
+  @media (min-width: 1024px) {
+    .ja { display: inline; margin-left: 6px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>越後湯澤積雪情報</h1>
+  <div class="updated" id="updated">載入中…</div>
+  <section class="overview" id="overview"></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th style="text-align:left">雪場</th><th>狀態</th><th>山麓/頂</th><th>24h</th><th>雪道</th><th>3日預測</th><th>7日預測</th><th>影像</th>
+      </tr></thead>
+      <tbody id="resorts"></tbody>
+    </table>
+  </div>
+  <h2>岩原 未來7日預測</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>日期</th><th>天氣</th><th>降雪</th><th></th><th>高/低溫</th></tr></thead>
+      <tbody id="forecast"></tbody>
+    </table>
+  </div>
+  <footer id="footer"></footer>
+</main>
+<script>
+const STATUS = { delayed: "延期", suspended: "休止中", unknown: "未公布", open: "營業中" };
+const v = x => (x === null || x === undefined) ? "—" : x;
+const cm = x => (x === null || x === undefined) ? "—" : x + "cm";
+const pair = (a, b, unit) => (a == null && b == null) ? "—" : v(a) + "/" + v(b) + (unit || "");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
+  document.getElementById("updated").textContent = "更新時間：" + d.asOfJst + " JST";
+  const openCount = d.resorts.filter(r => r.status === "open").length;
+  const iw = d.resorts.find(r => r.id === "iwappara") || {};
+  const th = d.townHall || {};
+  document.getElementById("overview").innerHTML = [
+    ["已開場數", "<b>" + openCount + "/" + d.resorts.length + "</b> 場"],
+    ["町役場觀測", "積雪 <b>" + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + "<br>本季最高 " + cm(th.seasonMaxCm) + "・" + v(th.tempC) + "°C (" + esc(th.observedAtJst) + ")"],
+    ["岩原預測", "未來3日 <b>" + cm(iw.forecast3dCm) + "</b>・7日 <b>" + cm(iw.forecast7dCm) + "</b>"]
+  ].map(([label, data]) =>
+    '<div class="ov-item"><div class="ov-label">' + label + '</div><div class="ov-data">' + data + "</div></div>"
+  ).join("");
+
+  document.getElementById("resorts").innerHTML = d.resorts.map(r => {
+    const cam = r.liveCamUrl
+      ? '<a href="' + esc(r.liveCamUrl) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">影像</a>'
+      : "—";
+    const detail =
+      '<div class="detail-grid">' +
+      "<span>纜車 " + pair(r.liftsOpen, r.liftsTotal) + "</span>" +
+      "<span>雪道 " + pair(r.coursesOpen, r.coursesTotal) + "</span>" +
+      "<span>高/低溫 " + pair(r.tempHighC, r.tempLowC, "°C") + "</span>" +
+      "<span>備註：" + esc(r.note) + "</span>" +
+      '<span>來源：<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">' + esc(r.sourceUrl) + "</a></span>" +
+      "</div>";
+    return '<tr class="resort' + (r.pinned ? " pinned" : "") + '" data-id="' + esc(r.id) + '">' +
+      '<td class="name"><span class="zh">' + esc(r.nameZh) + '</span><span class="ja">' + esc(r.nameJa) + '</span><span class="caret">▾</span></td>' +
+      '<td class="center">' + (STATUS[r.status] || esc(r.status)) + "</td>" +
+      '<td class="num">' + pair(r.snowBaseCm, r.snowTopCm) + "</td>" +
+      '<td class="num">' + cm(r.snowfall24hCm) + "</td>" +
+      '<td class="num">' + pair(r.coursesOpen, r.coursesTotal) + "</td>" +
+      '<td class="num">' + cm(r.forecast3dCm) + "</td>" +
+      '<td class="num">' + cm(r.forecast7dCm) + "</td>" +
+      '<td class="center">' + cam + "</td></tr>" +
+      '<tr class="detail" id="detail-' + esc(r.id) + '" hidden><td colspan="8">' + detail + "</td></tr>";
+  }).join("");
+
+  document.querySelectorAll("tr.resort").forEach(tr => {
+    tr.addEventListener("click", () => {
+      const row = document.getElementById("detail-" + tr.dataset.id);
+      row.hidden = !row.hidden;
+    });
+  });
+
+  const maxSnow = Math.max(1, ...d.forecast.map(f => f.snowfallCm || 0));
+  document.getElementById("forecast").innerHTML = d.forecast.map(f =>
+    "<tr><td class='center'>" + esc(f.date.slice(5).replace("-", "/")) + "</td>" +
+    "<td class='center'>" + esc(f.weather) + "</td>" +
+    "<td class='num'>" + cm(f.snowfallCm) + "</td>" +
+    '<td class="bar-cell"><div class="bar" style="width:' + Math.round((f.snowfallCm || 0) / maxSnow * 100) + '%"></div></td>' +
+    "<td class='num'>" + pair(f.tempHighC, f.tempLowC, "°C") + "</td></tr>"
+  ).join("");
+
+  document.getElementById("footer").innerHTML =
+    '資料來源：各雪場官方網站、湯澤町役場、<a href="' + esc(d.forecastSourceUrl) + '" target="_blank" rel="noopener">tenki.jp</a>。未公布欄位以 — 表示。';
+}).catch(() => {
+  document.getElementById("updated").textContent = "資料載入失敗，請稍後重新整理。";
+});
+</script>
+</body>
+</html>
