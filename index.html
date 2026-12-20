@@ -45,9 +45,10 @@
     .ov-item { flex-direction: column; align-items: stretch; }
     .ov-label { text-align: center; font-size: .9rem; padding: 8px; }
     .ov-data { display: flex; flex-direction: column; justify-content: center; }
-    .ov-line { display: block; }
+    .ov-line { display: block; height: 30px; line-height: 30px; }
     .ov-sep { display: none; }
     .ov-data b { font-size: 1.35rem; }
+    .ov-data b.ov-blue { color: #0b6bcb; font-size: 18px; }
     .ja { display: block; }
     .resorts-table { table-layout: fixed; }
     .resorts-table th:nth-child(1), .resorts-table tr.resort td:nth-child(1) { width: 24%; }
@@ -60,6 +61,7 @@
     .resorts-table th:nth-child(8), .resorts-table tr.resort td:nth-child(8) { width: 10%; }
   }
   @media (min-width: 1024px) {
+    .ov-data b.ov-blue { font-size: 20px; }
     .ja { display: inline; margin-left: 6px; }
     td.name { white-space: nowrap; }
   }
@@ -103,7 +105,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   document.getElementById("overview").innerHTML = [
     ["已開場數", '<span class="ov-line ov-nowrap"><b>' + openCount + "/" + d.resorts.length + "</b> 場</span>"],
     ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(th.observedAtJst) + "</span>"],
-    ["岩原預測", '<span class="ov-line">未來3日 <b>' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b>' + cm(iw.forecast7dCm) + '</b></span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(d.forecastPublishedAtJst) + "</span>"]
+    ["岩原預測", '<span class="ov-line">未來3日 <b class="ov-blue">' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b class="ov-blue">' + cm(iw.forecast7dCm) + '</b></span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(d.forecastPublishedAtJst) + "</span>"]
   ].map(([label, data]) =>
     '<div class="ov-item"><div class="ov-label">' + label + '</div><div class="ov-data">' + data + "</div></div>"
   ).join("");
