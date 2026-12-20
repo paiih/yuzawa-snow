@@ -131,7 +131,7 @@
 <script>
 const STATUS = { delayed: "延期", suspended: "休止中", unknown: "未公布", open: "營業中" };
 const v = x => (x === null || x === undefined) ? "—" : x;
-const cm = x => (x === null || x === undefined) ? "—" : x + "cm";
+const cm = x => (x === null || x === undefined) ? "—" : x + " cm";
 const pair = (a, b, unit) => (a == null && b == null) ? "—" : v(a) + "/" + v(b) + (unit || "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mdhm = s => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(s || ""); return m ? m[1] + "/" + m[2] + " " + m[3] : "—"; };
