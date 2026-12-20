@@ -17,6 +17,7 @@
   .ov-data b { font-size: 1.15rem; }
   .ov-sub { font-size: .85em; color: #5a7186; }
   .ov-line { display: inline; }
+  .ov-nowrap { white-space: nowrap; }
   .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: 8px 6px; border-bottom: 1px solid #e6eef5; font-size: .95rem; }
@@ -99,7 +100,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const iw = d.resorts.find(r => r.id === "iwappara") || {};
   const th = d.townHall || {};
   document.getElementById("overview").innerHTML = [
-    ["已開場數", "<b>" + openCount + "/" + d.resorts.length + "</b> 場"],
+    ["已開場數", '<span class="ov-line ov-nowrap"><b>' + openCount + "/" + d.resorts.length + "</b> 場</span>"],
     ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方觀測：' + esc(th.observedAtJst) + "</span>"],
     ["岩原預測", '<span class="ov-line">未來3日 <b>' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep">・</span><span class="ov-line">7日 <b>' + cm(iw.forecast7dCm) + "</b></span>"]
   ].map(([label, data]) =>
