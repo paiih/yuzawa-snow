@@ -5,46 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>越後湯澤積雪情報</title>
 <style>
+  :root { --bg:#0b1d33; --surface:#12283f; --surface-2:#0e2238; --text:#eef4fa; --dim:#8fa8bf; --border:#23405e; --accent:#38bdf8; --on-accent:#06283d; --open:#34d399; --delayed:#fbbf24; --suspended:#f87171; color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans TC", sans-serif; background: #f4f7fa; color: #16324a; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); }
   main { max-width: 1100px; margin: 0 auto; padding: 16px 12px 32px; }
   h1 { font-size: 1.5rem; margin: 4px 0 2px; }
-  .updated { color: #5a7186; font-size: .9rem; margin-bottom: 14px; }
+  .updated { color: var(--dim); font-size: .9rem; margin-bottom: 14px; }
   .overview { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
-  .ov-item { display: flex; align-items: center; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; overflow: hidden; }
-  .ov-label { background: #e8f0f7; font-weight: 700; padding: 10px 12px; white-space: nowrap; }
+  .ov-item { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .ov-label { background: var(--surface-2); color: var(--dim); font-weight: 700; padding: 10px 12px; white-space: nowrap; }
   .ov-data { flex: 1; text-align: center; padding: 10px 8px; line-height: 1.55; }
   .ov-data b { font-size: 1.15rem; }
-  .ov-sub { font-size: .85em; color: #5a7186; white-space: nowrap; }
+  .ov-sub { font-size: .85em; color: var(--dim); white-space: nowrap; }
   .ov-line { display: inline; }
   .ov-nowrap { white-space: nowrap; }
-  .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; }
+  .ov-blue { color: var(--accent); }
+  .open-count { color: var(--open); }
+  .status-open { color: var(--open); }
+  .status-delayed { color: var(--delayed); }
+  .status-suspended { color: var(--suspended); }
+  .status-unknown { color: var(--dim); }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid #e6eef5; font-size: .95rem; }
-  th { background: #e8f0f7; text-align: center; white-space: nowrap; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: .95rem; }
+  th { background: var(--surface-2); color: var(--dim); text-align: center; white-space: nowrap; }
   td.num, td.center { text-align: center; white-space: nowrap; }
   td.name { text-align: left; }
   tr.resort { cursor: pointer; }
-  tr.resort:hover { background: #f0f6fb; }
+  
   tr.pinned td.name .zh { font-weight: 800; }
-  .ja { display: none; color: #5a7186; font-size: .8rem; font-weight: 400; }
-  .caret { color: #8aa3b8; font-size: .75rem; margin-left: 4px; }
-  tr.detail td { background: #f7fafc; font-size: .9rem; color: #33506a; }
+  .ja { display: none; color: var(--dim); font-size: .8rem; font-weight: 400; }
+  .caret { color: var(--dim); font-size: .75rem; margin-left: 4px; }
+  tr.detail td { background: var(--surface-2); font-size: .9rem; color: var(--dim); }
   .detail-grid { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-  a { color: #0b6bcb; text-decoration: none; }
+  a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   h2 { font-size: 1.15rem; margin: 22px 0 8px; }
   .bar-cell { min-width: 90px; }
-  .bar { height: 10px; background: #7db8e8; border-radius: 5px; }
-  footer { color: #5a7186; font-size: .85rem; margin-top: 18px; }
+  .bar { height: 10px; background: var(--accent); border-radius: 5px; }
+  footer { color: var(--dim); font-size: .85rem; margin-top: 18px; }
   @media (max-width: 767.98px) {
     /* 手機概覽：一張卡片三列，標籤欄依最長標籤自動寬、三列一致 */
-    .overview { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0; background: #fff; border: 1px solid #dbe5ee; border-radius: 10px; overflow: hidden; }
+    .overview { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     .ov-item { display: contents; }
     .ov-label { display: flex; align-items: center; position: relative; z-index: 1; }
-    .ov-data { min-width: 0; background: #fff; }
+    .ov-data { min-width: 0; background: var(--surface); }
     .ov-item:nth-child(n+2) > .ov-label,
-    .ov-item:nth-child(n+2) > .ov-data { border-top: 1px solid #dbe5ee; }
+    .ov-item:nth-child(n+2) > .ov-data { border-top: 1px solid var(--border); }
     /* 固定行：每段一行不拆；岩原未來3日・7日同一行 */
     .ov-line { display: block; white-space: nowrap; }
     .ov-sep { display: none; }
@@ -52,11 +59,11 @@
     .ov-sep.ov-sep-inline { display: inline; }
     /* 主表雪場欄 sticky：橫向捲動時固定，底色不透明 */
     .resorts-table th:first-child,
-    .resorts-table tr.resort td.name { position: sticky; left: 0; border-right: 1px solid #e6eef5; }
-    .resorts-table th:first-child { background: #e8f0f7; z-index: 3; }
-    .resorts-table tr.resort td.name { background: #fff; z-index: 2; }
-    .resorts-table tr.pinned td.name { background: #fff; }
-    .resorts-table tr.resort:hover td.name { background: #f0f6fb; }
+    .resorts-table tr.resort td.name { position: sticky; left: 0; border-right: 1px solid var(--border); }
+    .resorts-table th:first-child { background: var(--surface-2); z-index: 3; }
+    .resorts-table tr.resort td.name { background: var(--surface); z-index: 2; }
+    .resorts-table tr.pinned td.name { background: var(--surface); }
+    
     /* 詳情列不套 sticky，內容貼齊可視範圍左側不被遮住 */
     .resorts-table tr.detail .detail-grid { position: sticky; left: 6px; max-width: calc(100vw - 48px); overflow-wrap: anywhere; }
   }
@@ -66,12 +73,12 @@
     th, td { font-size: 1.05rem; padding: 10px 8px; }
     .overview { grid-template-columns: repeat(3, 1fr); }
     .ov-item { flex-direction: column; align-items: stretch; }
-    .ov-label { text-align: center; font-size: .9rem; padding: 8px; }
+    .ov-label { text-align: center; font-size: .9rem; padding: 8px; background: none; }
     .ov-data { display: flex; flex-direction: column; justify-content: center; }
     .ov-line { display: block; height: 30px; line-height: 30px; }
     .ov-sep { display: none; }
     .ov-data b { font-size: 1.35rem; }
-    .ov-data b.ov-blue { color: #0b6bcb; font-size: 18px; }
+    .ov-data b.ov-blue { font-size: 18px; }
     .ja { display: block; }
     .resorts-table { table-layout: fixed; }
     .resorts-table th:nth-child(1), .resorts-table tr.resort td:nth-child(1) { width: 24%; }
@@ -126,7 +133,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   const iw = d.resorts.find(r => r.id === "iwappara") || {};
   const th = d.townHall || {};
   document.getElementById("overview").innerHTML = [
-    ["已開場數", '<span class="ov-line ov-nowrap"><b>' + openCount + "/" + d.resorts.length + "</b> 場</span>"],
+    ["已開場數", '<span class="ov-line ov-nowrap"><b class="open-count">' + openCount + "/" + d.resorts.length + "</b> 場</span>"],
     ["町役場觀測", '<span class="ov-line">積雪 <b>' + cm(th.snowDepthCm) + "</b>・今日降雪 " + cm(th.snowfallDayCm) + '</span><span class="ov-sep">・</span><span class="ov-line">本季最高 ' + cm(th.seasonMaxCm) + "・" + v(th.tempC) + '°C</span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(th.observedAtJst) + "</span>"],
     ["岩原預測", '<span class="ov-line ov-inline">未來3日 <b class="ov-blue">' + cm(iw.forecast3dCm) + '</b></span><span class="ov-sep ov-sep-inline">・</span><span class="ov-line ov-inline">7日 <b class="ov-blue">' + cm(iw.forecast7dCm) + '</b></span><span class="ov-sep"> </span><span class="ov-line ov-sub">官方最後更新：' + mdhm(d.forecastPublishedAtJst) + "</span>"]
   ].map(([label, data]) =>
@@ -147,7 +154,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       "</div>";
     return '<tr class="resort' + (r.pinned ? " pinned" : "") + '" data-id="' + esc(r.id) + '">' +
       '<td class="name"><span class="zh">' + esc(r.nameZh) + '</span><span class="ja">' + esc(r.nameJa) + '</span><span class="caret">▾</span></td>' +
-      '<td class="center">' + (STATUS[r.status] || esc(r.status)) + "</td>" +
+      '<td class="center status-' + esc(r.status) + '">' + (STATUS[r.status] || esc(r.status)) + "</td>" +
       '<td class="num">' + pair(r.snowBaseCm, r.snowTopCm) + "</td>" +
       '<td class="num">' + cm(r.snowfall24hCm) + "</td>" +
       '<td class="num">' + pair(r.coursesOpen, r.coursesTotal) + "</td>" +
