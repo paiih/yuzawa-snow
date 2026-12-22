@@ -96,7 +96,10 @@ class TextExtractor(HTMLParser):
 def html_to_text(html):
     parser = TextExtractor()
     parser.feed(html)
-    return " ".join(parser.parts)
+    text = " ".join(parser.parts)
+    # 正規化負號：町役場頁用 U+2212（−1.9℃）、部分頁面用全形 －，
+    # 統一轉 ASCII '-'，否則 regex 的 -? 認不到負溫度、會保留舊值。
+    return text.replace("−", "-").replace("－", "-")
 
 
 def fetch_text(url):
