@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-23 01:10",
+  "asOfJst": "2026-12-23 01:22",
   "forecast": [
     {
       "date": "2026-12-24",
@@ -354,7 +354,7 @@
     "seasonMaxCm": 9,
     "snowDepthCm": 0,
     "snowfallDayCm": 0,
-    "tempC": 4.1,
+    "tempC": -1.9,
     "weather": "晴"
   }
 }
