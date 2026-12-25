@@ -16,3 +16,25 @@
 - 中里スノーウッド在 tenki.jp 無對應雪場頁，保留既有值不自動更新。
 - 抓取或解析失敗的欄位保留舊值，不清成 null；全部來源失敗時不 commit。
 - 未公布欄位以 null 表示，頁面顯示 —。影像欄只放各雪場官方 live camera 連結（定義於 `update_snow.py` 的 `LIVE_CAM_URLS`，每次執行自動套用），查不到官方連結的雪場為 null。
+
+## 修正紀錄（Changelog）
+
+日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
+
+### 2026-12-26
+- **積雪欄位語意修正與影像連結常數化**（[#2](https://github.com/paiih/yuzawa-snow/pull/2)）：
+  - tenki.jp 單一積雪值改寫入 `snowTopCm`（`snowBaseCm` 固定為 `null`），並清除石打丸山殘留舊值 `0`，使「山麓/頂」顯示與山頂積雪語意一致。
+  - 官方即時影像連結移入 `update_snow.py` 的 `LIVE_CAM_URLS` 常數，每次執行統一套用；補上岩原官方 YouTube 直播連結（目前 8/14 場）。
+- **修正影像連結、神立開放數與升級 Actions**（[#1](https://github.com/paiih/yuzawa-snow/pull/1)）：
+  - 修正苗場即時影像連結（原誤指かぐら），補上神立、中里スノーウッド官方影像頁。
+  - 將神立 `coursesOpen`／`liftsOpen` 歸 `null`，避免開幕後因保留舊值而卡在 `0`。
+  - 升級 `.github/workflows/update-snow.yml` 的 `actions/checkout` 與 `actions/setup-python` 至 `@v7`（Node.js 24），消除 Node.js 20 棄用警告。
+  - 同步 README 排程時間與更新行為說明。
+
+### 2026-12-23
+- 排程改為每日 4 次自動抓取（JST `05:17 / 07:17 / 15:17 / 17:17`）。
+- 修正負溫度解析問題：正規化 Unicode 減號（`U+2212`）與全形減號為 ASCII `-`。
+
+### 2026-12-20
+- 建立越後湯澤 14 雪場積雪情報公開頁（`index.html`、`data.json`）、自動抓取程式（`update_snow.py`）與 GitHub Actions 排程（含 2027-03-31 雪季結束停止更新守衛）。
+- 調整深色主題配色、雪山夜景橫幅（依視窗寬度切換構圖）、手機版一卡三列概覽與主表雪場欄 sticky、統一數字與 `cm` 間格及官方最後更新時間顯示。
