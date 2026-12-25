@@ -54,6 +54,19 @@ TENKI_IDS = {
     "joetsu-kokusai": 13125,
 }
 
+# 各雪場官方即時影像連結（無官方連結者省略，套用時為 None）。
+# 每次執行皆由程式套用至 data.json，避免 data.json 重建時遺失。
+LIVE_CAM_URLS = {
+    "iwappara": "https://www.youtube.com/@iwapparachannel/live",
+    "kandatsu": "https://www.kandatsu.com/live/",
+    "ishiuchi": "https://ishiuchi.or.jp/winter/livecamera/",
+    "gala": "https://gala.co.jp/livecam/",
+    "kagura": "https://www.princehotels.co.jp/ski/kagura/livecamera/",
+    "naeba": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
+    "yuzawa-kogen": "https://www.yuzawakogen.com/live_camera/",
+    "nakazato-snow-wood": "https://www.angel-g.co.jp/webcamera/",
+}
+
 TOWN_HALL_URL = (
     "https://www.town.yuzawa.lg.jp/kurashinojoho/"
     "kurashi_tetsuzuki/3/3/3359.html"
@@ -181,8 +194,11 @@ def parse_tenki(text, today):
         if snow_quality and snow_quality != "---":
             note += f"，雪質：{snow_quality}"
         result["note"] = note
+        # tenki.jp 僅提供單一積雪值（對應山頂／最大積雪），寫入 snowTopCm；
+        # 山麓積雪未由 tenki.jp 提供，固定為 None 避免與山頂值混淆。
+        result["snowBaseCm"] = None
         if depth != "---":
-            result["snowBaseCm"] = int(depth[:-2])
+            result["snowTopCm"] = int(depth[:-2])
         result["snowfall24hCm"] = int(snowfall24)
 
     # 纜車/雪道總數（基本情報）
@@ -297,6 +313,7 @@ def main():
     failures = []
 
     for resort in data["resorts"]:
+        resort["liveCamUrl"] = LIVE_CAM_URLS.get(resort["id"])
         tenki_id = TENKI_IDS.get(resort["id"])
         if tenki_id is None:
             failures.append(f"{resort['id']}: tenki.jp 無頁面，保留舊值")
