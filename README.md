@@ -6,7 +6,7 @@
 - `index.html`：版面，讀取 `data.json` 渲染。
 - `data.json`：雪況快照數據。
 - `update_snow.py`：抓取程式（Python 標準函式庫，無額外依賴）。
-- `.github/workflows/update-snow.yml`：GitHub Actions 排程，每日日本時間 08:30 / 18:30 自動抓取，`data.json` 有變才 commit（GitHub 排程可能延遲數分鐘）。也可在 repo 的 Actions 分頁手動 Run workflow。
+- `.github/workflows/update-snow.yml`：GitHub Actions 排程，每日日本時間 05:17 / 07:17 / 15:17 / 17:17 自動抓取（GitHub 排程可能延遲數小時），每次成功抓取會更新 `asOfJst` 並 commit（2027-04-01 後停止寫檔）。也可在 repo 的 Actions 分頁手動 Run workflow。
 - 自動更新只到 **2027-03-31**（日本時間）全天為止：2027 年 3 月底雪季結束，`update_snow.py` 在 2027-04-01 00:00 JST 之後直接結束、不抓數據、不寫 `data.json`。workflow 排程之後仍會觸發但無變更可 commit（空跑）；要完全停用可到 repo 的 Actions 分頁選「Update snow data」→「···」→ Disable workflow。
 
 ## 資料來源
