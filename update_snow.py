@@ -2,15 +2,17 @@
 """越後湯澤積雪情報自動抓取。
 
 來源：
-- tenki.jp 各雪場頁（日本気象協会）：狀態、積雪、過去24小時降雪、
+- tenki.jp 各雪場頁（日本気象協会）：狀態、山頂／最大積雪、過去24小時降雪、
   今日高低溫、明日與未來2週降雪預測、纜車/雪道總數；
   岩原頁「2週間天気…発表」發表時間存入 forecastPublishedAtJst。
+- 越後湯沢観光ナビ（e-yuzawa.gr.jp/ski-print/）：補充湯澤町內 11 場清晨官方回報積雪、
+  開幕前積雪以及中里スノーウッド（tenki.jp 無頁面）之營業狀態。
+- SnowJapan Yuzawa Now：補充每日查證官網後發布之各雪場山麓／山頂雙積雪
+  （僅在當日報表或山頂值一致時寫入 snowBaseCm，避免新舊錯配）。
 - 湯澤町役場積雪頁：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
 
 抓取或解析失敗的欄位保留 data.json 舊值，不清成 null；
 全部來源失敗時不寫檔並以非零狀態結束（workflow 不會 commit）。
-中里スノーウッド在 tenki.jp 無對應雪場頁（2026-12-20 查證），
-保留舊值不抓取。
 
 停止日期：2027 年 3 月底雪季結束，自動更新只到 2027-03-31（日本時間）
 全天為止。2027-04-01 00:00 JST 之後直接結束，不抓數據、不寫
@@ -71,11 +73,56 @@ TOWN_HALL_URL = (
     "https://www.town.yuzawa.lg.jp/kurashinojoho/"
     "kurashi_tetsuzuki/3/3/3359.html"
 )
+E_YUZAWA_URL = "https://www.e-yuzawa.gr.jp/ski-print/"
+SNOWJAPAN_URL = (
+    "https://www.snowjapan.com/daily-snow-and-weather-reports/"
+    "yuzawa-now-latest-report"
+)
+
+E_YUZAWA_NAMES = {
+    "苗場スキー場": "naeba",
+    "かぐらスキー場みつまたステーション": "kagura",
+    "中里スノーウッドスキー場": "nakazato-snow-wood",
+    "湯沢中里スノーリゾート": "yuzawa-nakazato",
+    "湯沢パークスキー場": "yuzawa-park",
+    "岩原スキー場": "iwappara",
+    "神立スノーリゾート": "kandatsu",
+    "NASPAスキーガーデン": "naspa",
+    "一本杉スノーパーク": "ipponsugi",
+    "湯沢高原スキー場": "yuzawa-kogen",
+    "GALA湯沢スキー場": "gala",
+}
+
+SNOWJAPAN_NAMES = {
+    "Iwappara": "iwappara",
+    "Kandatsu Snow Resort": "kandatsu",
+    "Maiko Snow Resort": "maiko",
+    "Ishiuchi Maruyama": "ishiuchi",
+    "GALA YUZAWA MOUNTAIN FIELD": "gala",
+    "GALA Yuzawa": "gala",
+    "Kagura": "kagura",
+    "Naeba": "naeba",
+    "Yuzawa Kogen": "yuzawa-kogen",
+    "NASPA Ski Garden": "naspa",
+    "Ipponsugi Snow Park": "ipponsugi",
+    "Yuzawa Nakazato Snow Resort": "yuzawa-nakazato",
+    "Nakazato Snow Wood": "nakazato-snow-wood",
+    "Yuzawa Park": "yuzawa-park",
+    "Joetsu Kokusai": "joetsu-kokusai",
+}
+
+MONTHS_EN = {
+    "january": 1, "february": 2, "march": 3, "april": 4,
+    "may": 5, "june": 6, "july": 7, "august": 8,
+    "september": 9, "october": 10, "november": 11, "december": 12,
+}
 
 STATUS_MAP = [
     ("一部滑走可", "open"),
     ("全面滑走可", "open"),
     ("滑走可", "open"),
+    ("一部可能", "open"),
+    ("全面可能", "open"),
     ("オープン前", "delayed"),
     ("滑走不可", "delayed"),
     ("一時閉鎖", "suspended"),
@@ -106,6 +153,35 @@ class TextExtractor(HTMLParser):
                 self.parts.append(text)
 
 
+class TableExtractor(HTMLParser):
+    """擷取 HTML 表格的各列文字（list[list[str]]）。"""
+
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self._row = None
+        self._cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self._row = []
+        elif tag in ("td", "th") and self._row is not None:
+            self._cell = []
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self._cell is not None:
+            self._row.append(" ".join("".join(self._cell).split()))
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            if self._row:
+                self.rows.append(self._row)
+            self._row = None
+
+    def handle_data(self, data):
+        if self._cell is not None:
+            self._cell.append(data)
+
+
 def html_to_text(html):
     parser = TextExtractor()
     parser.feed(html)
@@ -115,7 +191,7 @@ def html_to_text(html):
     return text.replace("−", "-").replace("－", "-")
 
 
-def fetch_text(url):
+def fetch_html(url):
     last_error = None
     for attempt in range(MAX_RETRIES + 1):
         try:
@@ -124,12 +200,16 @@ def fetch_text(url):
             )
             with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as resp:
                 raw = resp.read()
-            return html_to_text(raw.decode("utf-8", errors="replace"))
+            return raw.decode("utf-8", errors="replace")
         except Exception as exc:  # noqa: BLE001 - 記錄後重試
             last_error = exc
             if attempt < MAX_RETRIES:
                 time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"fetch failed: {url}: {last_error}")
+
+
+def fetch_text(url):
+    return html_to_text(fetch_html(url))
 
 
 def weather_zh(ja):
@@ -294,6 +374,119 @@ def parse_town_hall(text):
     return result
 
 
+def parse_e_yuzawa(html):
+    """解析越後湯沢観光ナビ（ski-print）表格，回傳 {resort_id: {...}}。"""
+    parser = TableExtractor()
+    parser.feed(html)
+    depth_idx, status_idx = 2, 4
+    if parser.rows:
+        for i, col in enumerate(parser.rows[0]):
+            if "積雪" in col:
+                depth_idx = i
+            elif "滑走" in col or "状況" in col:
+                status_idx = i
+    min_cols = max(depth_idx, status_idx) + 1
+    results = {}
+    for row in parser.rows[1:]:
+        if len(row) < min_cols:
+            continue
+        title = row[0]
+        resort_id = None
+        for ja_name, rid in E_YUZAWA_NAMES.items():
+            if ja_name in title:
+                resort_id = rid
+                break
+        if resort_id is None:
+            continue
+        entry = {}
+        m_date = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", title)
+        if m_date:
+            try:
+                entry["updatedDate"] = datetime(
+                    int(m_date.group(1)),
+                    int(m_date.group(2)),
+                    int(m_date.group(3)),
+                ).date()
+            except ValueError:
+                pass
+        depth_str = row[depth_idx].strip()
+        if re.fullmatch(r"\d+", depth_str):
+            entry["snowDepthCm"] = int(depth_str)
+        status_ja = row[status_idx].strip()
+        if status_ja:
+            entry["statusJa"] = status_ja
+            for ja, code in STATUS_MAP:
+                if ja in status_ja:
+                    entry["status"] = code
+                    break
+        if entry:
+            results[resort_id] = entry
+    return results
+
+
+def parse_snowjapan(text):
+    """解析 SnowJapan Yuzawa Now 報表，回傳 (report_date, {resort_id: {...}})。"""
+    report_date = None
+    m_date = re.search(
+        r"Yuzawa Now:\s*[A-Za-z]+\s+(\d{1,2})(?:st|nd|rd|th)\s+([A-Za-z]+)\s+(\d{4})",
+        text,
+    )
+    if m_date:
+        month = MONTHS_EN.get(m_date.group(2).lower())
+        if month:
+            try:
+                report_date = datetime(
+                    int(m_date.group(3)), month, int(m_date.group(1))
+                ).date()
+            except ValueError:
+                pass
+
+    start = text.find("Planned operations at individual ski areas")
+    if start == -1:
+        return report_date, {}
+    section = text[start:]
+    for stopper in (
+        "Ski areas in the region that",
+        "Yuzawa Now 20",
+    ):
+        end = section.find(stopper)
+        if end != -1:
+            section = section[:end]
+            break
+
+    names_pattern = "|".join(
+        re.escape(n) for n in sorted(SNOWJAPAN_NAMES, key=len, reverse=True)
+    )
+    matches = list(
+        re.finditer(
+            rf"(?:^|\s)({names_pattern})\s+Official snow depth:",
+            section,
+        )
+    )
+    results = {}
+    for idx, m in enumerate(matches):
+        resort_id = SNOWJAPAN_NAMES[m.group(1)]
+        block_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(section)
+        block = section[m.end():block_end]
+        planned = block.find("Planned operations:")
+        if planned != -1:
+            block = block[:planned]
+        entry = {}
+        m_top = re.search(r"Top:\s*(\d+)\s*cm", block, re.I)
+        m_base = re.search(r"Base:\s*(\d+)\s*cm", block, re.I)
+        if m_top:
+            entry["snowTopCm"] = int(m_top.group(1))
+        if m_base:
+            entry["snowBaseCm"] = int(m_base.group(1))
+        if not entry:
+            m_single = re.match(r"\s*(\d+)\s*cm", block, re.I)
+            if m_single:
+                entry["snowTopCm"] = int(m_single.group(1))
+        if entry:
+            results[resort_id] = entry
+    return report_date, results
+
+
 def should_stop(now_jst):
     """2027-04-01 00:00 JST 之後回傳 True（雪季結束，停止更新）。"""
     return now_jst >= STOP_AT_JST
@@ -311,12 +504,13 @@ def main():
     today = now_jst.date()
     successes = []
     failures = []
+    resorts_by_id = {r["id"]: r for r in data["resorts"]}
+    tenki_top_ids = set()
 
     for resort in data["resorts"]:
         resort["liveCamUrl"] = LIVE_CAM_URLS.get(resort["id"])
         tenki_id = TENKI_IDS.get(resort["id"])
         if tenki_id is None:
-            failures.append(f"{resort['id']}: tenki.jp 無頁面，保留舊值")
             continue
         url = f"https://tenki.jp/season/ski/4/18/{tenki_id}/"
         try:
@@ -331,6 +525,8 @@ def main():
             continue
         forecast = parsed.pop("forecast", None)
         published = parsed.pop("forecastPublishedAtJst", None)
+        if "snowTopCm" in parsed:
+            tenki_top_ids.add(resort["id"])
         resort.update(parsed)
         resort["sourceUrl"] = url
         if resort["id"] == "iwappara" and forecast:
@@ -340,6 +536,60 @@ def main():
             data["forecastPublishedAtJst"] = published
         successes.append(resort["id"])
         time.sleep(REQUEST_INTERVAL_SEC)
+
+    # 補充來源 1：越後湯沢観光ナビ（補開幕前積雪、清晨更新與中里スノーウッド狀態）
+    try:
+        ey_map = parse_e_yuzawa(fetch_html(E_YUZAWA_URL))
+        if ey_map:
+            for rid, entry in ey_map.items():
+                resort = resorts_by_id.get(rid)
+                if resort is None:
+                    continue
+                if rid == "nakazato-snow-wood":
+                    if "status" in entry:
+                        resort["status"] = entry["status"]
+                    if "statusJa" in entry:
+                        resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
+                    if "snowDepthCm" in entry:
+                        resort["snowTopCm"] = entry["snowDepthCm"]
+                    continue
+                if "snowDepthCm" in entry and (
+                    rid not in tenki_top_ids
+                    or (entry.get("updatedDate") == today and now_jst.hour < 9)
+                ):
+                    resort["snowTopCm"] = entry["snowDepthCm"]
+            successes.append("e-yuzawa")
+        else:
+            failures.append("e-yuzawa: 解析無結果，略過補充")
+    except Exception as exc:  # noqa: BLE001
+        failures.append(f"e-yuzawa: {exc}")
+
+    # 補充來源 2：SnowJapan Yuzawa Now（補各雪場官網查證的山麓/山頂雙積雪）
+    # 僅在當日報表，或報表山頂值與目前 snowTopCm 一致時套用 snowBaseCm，避免新舊錯配。
+    try:
+        sj_date, sj_map = parse_snowjapan(fetch_text(SNOWJAPAN_URL))
+        if sj_map:
+            is_today = sj_date == today
+            for rid, entry in sj_map.items():
+                resort = resorts_by_id.get(rid)
+                if resort is None:
+                    continue
+                sj_top = entry.get("snowTopCm")
+                sj_base = entry.get("snowBaseCm")
+                if is_today and sj_top is not None and (
+                    rid not in tenki_top_ids or now_jst.hour < 9
+                ):
+                    resort["snowTopCm"] = sj_top
+                if sj_base is not None and (
+                    (is_today and (sj_top is None or resort.get("snowTopCm") == sj_top))
+                    or (sj_top is not None and resort.get("snowTopCm") == sj_top)
+                ):
+                    resort["snowBaseCm"] = sj_base
+            successes.append("snowjapan")
+        else:
+            failures.append("snowjapan: 解析無結果，略過補充")
+    except Exception as exc:  # noqa: BLE001
+        failures.append(f"snowjapan: {exc}")
 
     try:
         town = parse_town_hall(fetch_text(TOWN_HALL_URL))

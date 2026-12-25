@@ -11,17 +11,21 @@
 
 ## 資料來源
 
-- [tenki.jp](https://tenki.jp/season/ski/category/4/18/)（日本気象協会）各雪場頁：狀態、積雪（tenki.jp 僅提供單一積雪值，對應山頂／最大積雪，寫入 `snowTopCm`；`snowBaseCm` 固定為 `null`）、過去 24 小時降雪、今日高低溫、未來 3 日/7 日預測降雪合計、纜車/雪道總數；岩原未來 7 日預測表同出自 tenki.jp。
+- [tenki.jp](https://tenki.jp/season/ski/category/4/18/)（日本気象協会）各雪場頁：狀態、積雪（tenki.jp 僅提供單一積雪值，對應山頂／最大積雪，寫入 `snowTopCm`）、過去 24 小時降雪、今日高低溫、未來 3 日/7 日預測降雪合計、纜車/雪道總數；岩原未來 7 日預測表同出自 tenki.jp。
+- [越後湯沢観光ナビ](https://www.e-yuzawa.gr.jp/ski-print/)：補充湯澤町內 11 個雪場的清晨官方回報積雪、開幕前積雪，以及中里スノーウッド的營業狀態。
+- [SnowJapan Yuzawa Now](https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report)：補充每日查證各雪場官網後發布的山麓／山頂雙積雪（僅在當日報表或山頂值與當前 `snowTopCm` 一致時寫入 `snowBaseCm`，避免新舊資料錯配）。註：西武プリンス官網因設有防爬蟲機制，改透過此來源間接取得かぐら／苗場官方山麓值。
 - [湯澤町役場積雪情報](https://www.town.yuzawa.lg.jp/kurashinojoho/kurashi_tetsuzuki/3/3/3359.html)：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
-- 中里スノーウッド在 tenki.jp 無對應雪場頁，保留既有值不自動更新。
 - 抓取或解析失敗的欄位保留舊值，不清成 null；全部來源失敗時不 commit。
-- 未公布欄位以 null 表示，頁面顯示 —。影像欄只放各雪場官方 live camera 連結（定義於 `update_snow.py` 的 `LIVE_CAM_URLS`，每次執行自動套用），查不到官方連結的雪場為 null。
+- 未公布欄位以 null 表示，頁面顯示 —；積雪欄同時有山麓與山頂時顯示 `山麓/頂 cm`，僅有單一數值時顯示該值。影像欄只放各雪場官方 live camera 連結（定義於 `update_snow.py` 的 `LIVE_CAM_URLS`，每次執行自動套用），查不到官方連結的雪場為 null。
 
 ## 修正紀錄（Changelog）
 
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-26
+- **補充山麓／清晨官方積雪來源與前端智慧顯示**（[#4](https://github.com/paiih/yuzawa-snow/pull/4)）：
+  - `update_snow.py` 新增越後湯沢観光ナビ（補清晨積雪、開幕前積雪與中里スノーウッド狀態）與 SnowJapan Yuzawa Now（補各雪場官網山麓積雪 `snowBaseCm`，含防新舊錯配守衛）。
+  - `index.html` 主表改為「積雪」欄智慧顯示：同時有山麓與山頂時顯示 `山麓/頂 cm`，僅有單一值時顯示單一 `cm`；展開詳情列仍保留「山麓/頂」拆解。
 - **積雪欄位語意修正與影像連結常數化**（[#2](https://github.com/paiih/yuzawa-snow/pull/2)）：
   - tenki.jp 單一積雪值改寫入 `snowTopCm`（`snowBaseCm` 固定為 `null`），並清除石打丸山殘留舊值 `0`，使「山麓/頂」顯示與山頂積雪語意一致。
   - 官方即時影像連結移入 `update_snow.py` 的 `LIVE_CAM_URLS` 常數，每次執行統一套用；補上岩原官方 YouTube 直播連結（目前 8/14 場）。
