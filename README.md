@@ -23,6 +23,10 @@
 
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
+### 2026-12-27
+- **消除展開詳情列官網連結重複顯示**（[#9](https://github.com/paiih/yuzawa-snow/pull/9)）：
+  - `index.html` 展開詳情列改為僅在 `sources` 未包含官網時顯示「官方網站 ↗」，已於「來源」列出「官網」的雪場不再重複顯示。
+
 ### 2026-12-26
 - **補抓 7 個重點雪場官網積雪並加入 14 場官網連結**（[#8](https://github.com/paiih/yuzawa-snow/pull/8)）：
   - `update_snow.py` 新增 `OFFICIAL_URLS`（14 場官方網址）與 `parse_official()`，直抓岩原、神立、舞子、GALA、NASPA、湯沢中里、上越国際 7 場官網最新積雪（神立另補開放纜車／雪道數），並將「官網」寫入動態 `sources`。
