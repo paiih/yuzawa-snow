@@ -170,6 +170,9 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
     const sourceLinks = Array.isArray(r.sources) && r.sources.length
       ? r.sources.map(s => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>").join("、")
       : (r.sourceUrl ? '<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">' + esc(r.sourceUrl) + "</a>" : "—");
+    const officialLink = r.officialUrl
+      ? '<span><a href="' + esc(r.officialUrl) + '" target="_blank" rel="noopener">官方網站 ↗</a></span>'
+      : "";
     const detail =
       '<div class="detail-grid">' +
       "<span>" + snowDetail(r.snowBaseCm, r.snowTopCm) + "</span>" +
@@ -177,6 +180,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       "<span>雪道 " + pair(r.coursesOpen, r.coursesTotal) + "</span>" +
       "<span>高/低溫 " + pair(r.tempHighC, r.tempLowC, "°C") + "</span>" +
       "<span>備註：" + esc(r.note) + "</span>" +
+      officialLink +
       "<span>來源：" + sourceLinks + "</span>" +
       "</div>";
     return '<tr class="resort' + (r.pinned ? " pinned" : "") + '" data-id="' + esc(r.id) + '">' +

@@ -13,6 +13,7 @@
 
 - [tenki.jp](https://tenki.jp/season/ski/category/4/18/)（日本気象協会）各雪場頁：狀態、積雪（tenki.jp 僅提供單一積雪值，對應山頂／最大積雪，寫入 `snowTopCm`）、過去 24 小時降雪、今日高低溫、未來 3 日/7 日預測降雪合計、纜車/雪道總數；岩原未來 7 日預測表同出自 tenki.jp。
 - [越後湯沢観光ナビ](https://www.e-yuzawa.gr.jp/ski-print/)：補充湯澤町內 11 個雪場的清晨官方回報積雪、開幕前積雪，以及中里スノーウッド的營業狀態。
+- 各雪場官方網站（靜態 HTML 可直抓之 7 場：岩原、神立、舞子、GALA、NASPA、湯沢中里、上越国際）：補充官網最新積雪量（神立另補開放纜車／雪道數、舞子若公布山麓值一併補上）；失敗時自動略過、不影響更新。かぐら／苗場因西武プリンス官網設有防爬蟲機制，維持透過 tenki.jp、越後湯沢観光ナビ與 SnowJapan 取得。全部 14 場官方網址定義於 `update_snow.py` 的 `OFFICIAL_URLS`，每次執行寫入 `officialUrl` 供展開詳情列直接開啟。
 - [SnowJapan Yuzawa Now](https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report)：補充每日查證各雪場官網後發布的山麓／山頂雙積雪（僅在當日報表或山頂值與當前 `snowTopCm` 一致時寫入 `snowBaseCm`，避免新舊資料錯配）。註：西武プリンス官網因設有防爬蟲機制，改透過此來源間接取得かぐら／苗場官方山麓值。
 - [湯澤町役場積雪情報](https://www.town.yuzawa.lg.jp/kurashinojoho/kurashi_tetsuzuki/3/3/3359.html)：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
 - 抓取或解析失敗的欄位保留舊值，不清成 null；全部來源失敗時不 commit。
@@ -23,6 +24,9 @@
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-26
+- **補抓 7 個重點雪場官網積雪並加入 14 場官網連結**（[#8](https://github.com/paiih/yuzawa-snow/pull/8)）：
+  - `update_snow.py` 新增 `OFFICIAL_URLS`（14 場官方網址）與 `parse_official()`，直抓岩原、神立、舞子、GALA、NASPA、湯沢中里、上越国際 7 場官網最新積雪（神立另補開放纜車／雪道數），並將「官網」寫入動態 `sources`。
+  - `index.html` 展開詳情列新增「官方網站 ↗」連結。
 - **改由外部排程觸發 `workflow_dispatch`，移除延遲的內建 `schedule`**（[#7](https://github.com/paiih/yuzawa-snow/pull/7)）：
   - 移除 `.github/workflows/update-snow.yml` 的 `schedule:`（因 GitHub Actions 內建 cron 尖峰延遲達 4～7.5 小時），保留 `workflow_dispatch:` 供外部排程（如 cron-job.org）準時呼叫。
   - 同步更新 `README.md` 觸發說明。

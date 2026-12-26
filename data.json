@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-26 21:42",
+  "asOfJst": "2026-12-26 22:08",
   "forecast": [
     {
       "date": "2026-12-27",
@@ -66,6 +66,7 @@
       "nameJa": "岩原スキー場",
       "nameZh": "岩原",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://iwa-ppara.com/",
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": 10,
@@ -75,6 +76,14 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13113/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        },
+        {
+          "label": "官網",
+          "url": "https://iwa-ppara.com/"
         }
       ],
       "status": "delayed",
@@ -82,26 +91,31 @@
       "tempLowC": -7
     },
     {
-      "coursesOpen": null,
+      "coursesOpen": 0,
       "coursesTotal": 16,
       "forecast3dCm": 33,
       "forecast7dCm": 120,
       "id": "kandatsu",
-      "liftsOpen": null,
+      "liftsOpen": 0,
       "liftsTotal": 6,
       "liveCamUrl": "https://www.kandatsu.com/live/",
       "nameJa": "神立高原",
       "nameZh": "神立",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.kandatsu.com/",
       "pinned": true,
       "snowBaseCm": null,
-      "snowTopCm": null,
+      "snowTopCm": 40,
       "snowfall24hCm": 32,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13151/",
       "sources": [
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13151/"
+        },
+        {
+          "label": "官網",
+          "url": "https://www.kandatsu.com/"
         }
       ],
       "status": "delayed",
@@ -120,6 +134,7 @@
       "nameJa": "舞子スノーリゾート",
       "nameZh": "舞子",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.maiko-resort.com/winter.html",
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": null,
@@ -147,6 +162,7 @@
       "nameJa": "石打丸山",
       "nameZh": "石打丸山",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://ishiuchi.or.jp/winter/",
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": null,
@@ -174,6 +190,7 @@
       "nameJa": "GALA湯沢",
       "nameZh": "GALA湯沢",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://gala.co.jp/winter/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 10,
@@ -183,6 +200,14 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13155/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        },
+        {
+          "label": "官網",
+          "url": "https://gala.co.jp/winter/"
         }
       ],
       "status": "delayed",
@@ -201,6 +226,7 @@
       "nameJa": "かぐら",
       "nameZh": "かぐら (神樂)",
       "note": "tenki.jp 狀況：一部滑走可，雪質：人工雪",
+      "officialUrl": "https://www.princehotels.co.jp/ski/kagura/",
       "pinned": false,
       "snowBaseCm": 20,
       "snowTopCm": 40,
@@ -232,6 +258,7 @@
       "nameJa": "苗場",
       "nameZh": "苗場",
       "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
+      "officialUrl": "https://www.princehotels.co.jp/ski/naeba/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 40,
@@ -259,6 +286,7 @@
       "nameJa": "湯沢高原",
       "nameZh": "湯沢高原",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.yuzawakogen.com/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 5,
@@ -268,6 +296,10 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13119/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
         }
       ],
       "status": "delayed",
@@ -286,6 +318,7 @@
       "nameJa": "NASPAスキーガーデン",
       "nameZh": "NASPA",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.naspa.co.jp/ski/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 10,
@@ -295,6 +328,14 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13161/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        },
+        {
+          "label": "官網",
+          "url": "https://www.naspa.co.jp/ski/"
         }
       ],
       "status": "delayed",
@@ -313,6 +354,7 @@
       "nameJa": "湯沢一本杉",
       "nameZh": "一本杉",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.ipponsugi.net/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
@@ -340,6 +382,7 @@
       "nameJa": "湯沢中里",
       "nameZh": "湯沢中里",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.yuzawa-nakazato.com/winter/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
@@ -367,6 +410,7 @@
       "nameJa": "中里スノーウッド",
       "nameZh": "中里スノーウッド",
       "note": "越後湯沢観光ナビ 狀況：オープン前",
+      "officialUrl": "https://www.angel-g.co.jp/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
@@ -394,6 +438,7 @@
       "nameJa": "湯沢パーク",
       "nameZh": "湯沢パーク",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://www.park-resort.com/ski/",
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
@@ -421,15 +466,20 @@
       "nameJa": "上越国際",
       "nameZh": "上越国際",
       "note": "tenki.jp 狀況：オープン前",
+      "officialUrl": "https://jkokusai.co.jp/ski/gelande/",
       "pinned": false,
       "snowBaseCm": null,
-      "snowTopCm": null,
+      "snowTopCm": 20,
       "snowfall24hCm": 19,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13125/",
       "sources": [
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13125/"
+        },
+        {
+          "label": "官網",
+          "url": "https://jkokusai.co.jp/ski/gelande/"
         }
       ],
       "status": "delayed",
