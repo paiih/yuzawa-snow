@@ -161,6 +161,9 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
     const cam = r.liveCamUrl
       ? '<a href="' + esc(r.liveCamUrl) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">影像</a>'
       : "—";
+    const sourceLinks = Array.isArray(r.sources) && r.sources.length
+      ? r.sources.map(s => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>").join("、")
+      : (r.sourceUrl ? '<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">' + esc(r.sourceUrl) + "</a>" : "—");
     const detail =
       '<div class="detail-grid">' +
       "<span>山麓/頂 " + pair(r.snowBaseCm, r.snowTopCm, " cm") + "</span>" +
@@ -168,7 +171,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       "<span>雪道 " + pair(r.coursesOpen, r.coursesTotal) + "</span>" +
       "<span>高/低溫 " + pair(r.tempHighC, r.tempLowC, "°C") + "</span>" +
       "<span>備註：" + esc(r.note) + "</span>" +
-      '<span>來源：<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">' + esc(r.sourceUrl) + "</a></span>" +
+      "<span>來源：" + sourceLinks + "</span>" +
       "</div>";
     return '<tr class="resort' + (r.pinned ? " pinned" : "") + '" data-id="' + esc(r.id) + '">' +
       '<td class="name"><span class="zh">' + esc(r.nameZh) + '</span><span class="ja">' + esc(r.nameJa) + '</span><span class="caret">▾</span></td>' +

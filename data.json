@@ -71,6 +71,16 @@
       "snowTopCm": 10,
       "snowfall24hCm": 18,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13113/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 2,
       "tempLowC": -7
@@ -92,6 +102,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 18,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13151/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13151/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 1,
       "tempLowC": -8
@@ -113,6 +129,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 18,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13124/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13124/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 2,
       "tempLowC": -7
@@ -134,6 +156,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 20,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13122/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13122/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 2,
       "tempLowC": -7
@@ -155,6 +183,16 @@
       "snowTopCm": 10,
       "snowfall24hCm": 23,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13155/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13155/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 0,
       "tempLowC": -8
@@ -176,6 +214,16 @@
       "snowTopCm": 40,
       "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13117/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13117/"
+        },
+        {
+          "label": "SnowJapan",
+          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
+        }
+      ],
       "status": "open",
       "tempHighC": -4,
       "tempLowC": -13
@@ -197,6 +245,16 @@
       "snowTopCm": 20,
       "snowfall24hCm": 27,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13114/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13114/"
+        },
+        {
+          "label": "SnowJapan",
+          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
+        }
+      ],
       "status": "open",
       "tempHighC": -3,
       "tempLowC": -12
@@ -218,6 +276,16 @@
       "snowTopCm": 5,
       "snowfall24hCm": 23,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13119/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13119/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 0,
       "tempLowC": -8
@@ -239,6 +307,16 @@
       "snowTopCm": 10,
       "snowfall24hCm": 23,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13161/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13161/"
+        },
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 4,
       "tempLowC": -4
@@ -260,6 +338,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 23,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/10222/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/10222/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 5,
       "tempLowC": -4
@@ -281,6 +365,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 18,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13112/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13112/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 3,
       "tempLowC": -5
@@ -301,7 +391,13 @@
       "snowBaseCm": null,
       "snowTopCm": null,
       "snowfall24hCm": null,
-      "sourceUrl": "https://www.angel-g.co.jp/",
+      "sourceUrl": "https://www.e-yuzawa.gr.jp/ski-print/",
+      "sources": [
+        {
+          "label": "越後湯沢観光ナビ",
+          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": null,
       "tempLowC": null
@@ -323,6 +419,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 18,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13121/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13121/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 3,
       "tempLowC": -5
@@ -344,6 +446,12 @@
       "snowTopCm": null,
       "snowfall24hCm": 6,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13125/",
+      "sources": [
+        {
+          "label": "tenki.jp",
+          "url": "https://tenki.jp/season/ski/4/18/13125/"
+        }
+      ],
       "status": "delayed",
       "tempHighC": 1,
       "tempLowC": -7
