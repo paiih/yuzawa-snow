@@ -1,15 +1,6 @@
 name: Update snow data
 
 on:
-  schedule:
-    # 日本時間 05:17 = UTC 前一日 20:17
-    - cron: "17 20 * * *"
-    # 日本時間 07:17 = UTC 前一日 22:17
-    - cron: "17 22 * * *"
-    # 日本時間 15:17 = UTC 06:17
-    - cron: "17 6 * * *"
-    # 日本時間 17:17 = UTC 08:17
-    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
