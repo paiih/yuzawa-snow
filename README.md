@@ -16,13 +16,15 @@
 - [SnowJapan Yuzawa Now](https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report)：補充每日查證各雪場官網後發布的山麓／山頂雙積雪（僅在當日報表或山頂值與當前 `snowTopCm` 一致時寫入 `snowBaseCm`，避免新舊資料錯配）。註：西武プリンス官網因設有防爬蟲機制，改透過此來源間接取得かぐら／苗場官方山麓值。
 - [湯澤町役場積雪情報](https://www.town.yuzawa.lg.jp/kurashinojoho/kurashi_tetsuzuki/3/3/3359.html)：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
 - 抓取或解析失敗的欄位保留舊值，不清成 null；全部來源失敗時不 commit。
-- 未公布欄位以 null 表示，頁面顯示 —；積雪欄同時有山麓與山頂時顯示 `山麓/頂 cm`，僅有單一數值時顯示該值。影像欄只放各雪場官方 live camera 連結（定義於 `update_snow.py` 的 `LIVE_CAM_URLS`，每次執行自動套用），查不到官方連結的雪場為 null。
+- 未公布欄位以 null 表示，頁面顯示 —；「山麓/頂」欄同時有山麓與山頂時顯示 `山麓/頂 cm`，僅有單一數值時顯示單一數值。影像欄只放各雪場官方 live camera 連結（定義於 `update_snow.py` 的 `LIVE_CAM_URLS`，每次執行自動套用），查不到官方連結的雪場為 null。
 
 ## 修正紀錄（Changelog）
 
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-26
+- **主表表頭改回「山麓/頂」並統一詳情列單值顯示**（[#6](https://github.com/paiih/yuzawa-snow/pull/6)）：
+  - `index.html` 表頭改回「山麓/頂」使 `20/40 cm` 一眼明瞭，無區分山麓/頂之雪場在主表與展開詳情列皆顯示單一數值（如 `10 cm`／`積雪 10 cm`），不出現 `—/`。
 - **展開詳情列動態顯示實際資料來源**（[#5](https://github.com/paiih/yuzawa-snow/pull/5)）：
   - `update_snow.py` 依各雪場實際參與更新的來源動態寫入 `sources` 清單，並將中里スノーウッド `sourceUrl` 同步更新為越後湯沢観光ナビ。
   - `index.html` 展開詳情列改以可點擊的精簡來源名稱呈現（如 `tenki.jp、越後湯沢観光ナビ、SnowJapan`）。

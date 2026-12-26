@@ -116,7 +116,7 @@
   <div class="table-wrap">
     <table class="resorts-table">
       <thead><tr>
-        <th style="text-align:left">雪場</th><th>狀態</th><th>積雪</th><th>24h</th><th>雪道</th><th>3日預測</th><th>7日預測</th><th>影像</th>
+        <th style="text-align:left">雪場</th><th>狀態</th><th>山麓/頂</th><th>24h</th><th>雪道</th><th>3日預測</th><th>7日預測</th><th>影像</th>
       </tr></thead>
       <tbody id="resorts"></tbody>
     </table>
@@ -140,6 +140,12 @@ const snowDepth = (base, top) => {
   if (top != null) return top + " cm";
   if (base != null) return base + " cm";
   return "—";
+};
+const snowDetail = (base, top) => {
+  if (base != null && top != null) return "山麓/頂 " + base + "/" + top + " cm";
+  if (top != null) return "積雪 " + top + " cm";
+  if (base != null) return "積雪 " + base + " cm";
+  return "積雪 —";
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mdhm = s => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(s || ""); return m ? m[1] + "/" + m[2] + " " + m[3] : "—"; };
@@ -166,7 +172,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       : (r.sourceUrl ? '<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">' + esc(r.sourceUrl) + "</a>" : "—");
     const detail =
       '<div class="detail-grid">' +
-      "<span>山麓/頂 " + pair(r.snowBaseCm, r.snowTopCm, " cm") + "</span>" +
+      "<span>" + snowDetail(r.snowBaseCm, r.snowTopCm) + "</span>" +
       "<span>纜車 " + pair(r.liftsOpen, r.liftsTotal) + "</span>" +
       "<span>雪道 " + pair(r.coursesOpen, r.coursesTotal) + "</span>" +
       "<span>高/低溫 " + pair(r.tempHighC, r.tempLowC, "°C") + "</span>" +
@@ -202,7 +208,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   ).join("");
 
   document.getElementById("footer").innerHTML =
-    '資料來源：各雪場官方網站、湯澤町役場、<a href="https://www.e-yuzawa.gr.jp/ski-print/" target="_blank" rel="noopener">越後湯沢観光ナビ</a>、<a href="https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report" target="_blank" rel="noopener">SnowJapan</a>、<a href="' + esc(d.forecastSourceUrl) + '" target="_blank" rel="noopener">tenki.jp</a>。積雪欄同時有山麓與山頂時顯示「山麓/頂」，僅有單一數值時顯示該值；未公布欄位以 — 表示。';
+    '資料來源：各雪場官方網站、湯澤町役場、<a href="https://www.e-yuzawa.gr.jp/ski-print/" target="_blank" rel="noopener">越後湯沢観光ナビ</a>、<a href="https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report" target="_blank" rel="noopener">SnowJapan</a>、<a href="' + esc(d.forecastSourceUrl) + '" target="_blank" rel="noopener">tenki.jp</a>。「山麓/頂」欄同時有山麓與山頂時顯示山麓/頂，僅有單一積雪值時顯示單一數值；未公布欄位以 — 表示。';
 }).catch(() => {
   document.getElementById("updated").textContent = "資料載入失敗，請稍後重新整理。";
 });
