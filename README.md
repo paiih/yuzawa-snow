@@ -6,8 +6,8 @@
 - `index.html`：版面，讀取 `data.json` 渲染。
 - `data.json`：雪況快照數據。
 - `update_snow.py`：抓取程式（Python 標準函式庫，無額外依賴）。
-- `.github/workflows/update-snow.yml`：GitHub Actions 排程，每日日本時間 05:17 / 07:17 / 15:17 / 17:17 自動抓取（GitHub 排程可能延遲數小時），每次成功抓取會更新 `asOfJst` 並 commit（2027-04-01 後停止寫檔）。也可在 repo 的 Actions 分頁手動 Run workflow。
-- 自動更新只到 **2027-03-31**（日本時間）全天為止：2027 年 3 月底雪季結束，`update_snow.py` 在 2027-04-01 00:00 JST 之後直接結束、不抓數據、不寫 `data.json`。workflow 排程之後仍會觸發但無變更可 commit（空跑）；要完全停用可到 repo 的 Actions 分頁選「Update snow data」→「···」→ Disable workflow。
+- `.github/workflows/update-snow.yml`：透過 `workflow_dispatch` 觸發（由外部排程如 cron-job.org 呼叫 GitHub API 準時觸發，或於 repo 的 Actions 分頁手動 Run workflow），避免 GitHub Actions 內建 `schedule` 的排程延遲；每次成功抓取會更新 `asOfJst` 並 commit（2027-04-01 後停止寫檔）。
+- 自動更新只到 **2027-03-31**（日本時間）全天為止：2027 年 3 月底雪季結束，`update_snow.py` 在 2027-04-01 00:00 JST 之後直接結束、不抓數據、不寫 `data.json`。排程之後若仍觸發但無變更可 commit（空跑）；要完全停用可停用外部排程或到 repo 的 Actions 分頁選「Update snow data」→「···」→ Disable workflow。
 
 ## 資料來源
 
@@ -23,6 +23,9 @@
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-26
+- **改由外部排程觸發 `workflow_dispatch`，移除延遲的內建 `schedule`**（[#7](https://github.com/paiih/yuzawa-snow/pull/7)）：
+  - 移除 `.github/workflows/update-snow.yml` 的 `schedule:`（因 GitHub Actions 內建 cron 尖峰延遲達 4～7.5 小時），保留 `workflow_dispatch:` 供外部排程（如 cron-job.org）準時呼叫。
+  - 同步更新 `README.md` 觸發說明。
 - **主表表頭改回「山麓/頂」並統一詳情列單值顯示**（[#6](https://github.com/paiih/yuzawa-snow/pull/6)）：
   - `index.html` 表頭改回「山麓/頂」使 `20/40 cm` 一眼明瞭，無區分山麓/頂之雪場在主表與展開詳情列皆顯示單一數值（如 `10 cm`／`積雪 10 cm`），不出現 `—/`。
 - **展開詳情列動態顯示實際資料來源**（[#5](https://github.com/paiih/yuzawa-snow/pull/5)）：
