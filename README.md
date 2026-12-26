@@ -23,6 +23,9 @@
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-26
+- **展開詳情列動態顯示實際資料來源**（[#5](https://github.com/paiih/yuzawa-snow/pull/5)）：
+  - `update_snow.py` 依各雪場實際參與更新的來源動態寫入 `sources` 清單，並將中里スノーウッド `sourceUrl` 同步更新為越後湯沢観光ナビ。
+  - `index.html` 展開詳情列改以可點擊的精簡來源名稱呈現（如 `tenki.jp、越後湯沢観光ナビ、SnowJapan`）。
 - **補充山麓／清晨官方積雪來源與前端智慧顯示**（[#4](https://github.com/paiih/yuzawa-snow/pull/4)）：
   - `update_snow.py` 新增越後湯沢観光ナビ（補清晨積雪、開幕前積雪與中里スノーウッド狀態）與 SnowJapan Yuzawa Now（補各雪場官網山麓積雪 `snowBaseCm`，含防新舊錯配守衛）。
   - `index.html` 主表改為「積雪」欄智慧顯示：同時有山麓與山頂時顯示 `山麓/頂 cm`，僅有單一值時顯示單一 `cm`；展開詳情列仍保留「山麓/頂」拆解。

@@ -506,6 +506,12 @@ def main():
     failures = []
     resorts_by_id = {r["id"]: r for r in data["resorts"]}
     tenki_top_ids = set()
+    resort_sources = {r["id"]: [] for r in data["resorts"]}
+
+    def add_source(rid, label, url):
+        items = resort_sources[rid]
+        if not any(s["url"] == url for s in items):
+            items.append({"label": label, "url": url})
 
     for resort in data["resorts"]:
         resort["liveCamUrl"] = LIVE_CAM_URLS.get(resort["id"])
@@ -529,6 +535,7 @@ def main():
             tenki_top_ids.add(resort["id"])
         resort.update(parsed)
         resort["sourceUrl"] = url
+        add_source(resort["id"], "tenki.jp", url)
         if resort["id"] == "iwappara" and forecast:
             data["forecast"] = forecast
             data["forecastSourceUrl"] = url
@@ -552,12 +559,15 @@ def main():
                         resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
                     if "snowDepthCm" in entry:
                         resort["snowTopCm"] = entry["snowDepthCm"]
+                    resort["sourceUrl"] = E_YUZAWA_URL
+                    add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
                     continue
                 if "snowDepthCm" in entry and (
                     rid not in tenki_top_ids
                     or (entry.get("updatedDate") == today and now_jst.hour < 9)
                 ):
                     resort["snowTopCm"] = entry["snowDepthCm"]
+                    add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
             successes.append("e-yuzawa")
         else:
             failures.append("e-yuzawa: 解析無結果，略過補充")
@@ -576,20 +586,29 @@ def main():
                     continue
                 sj_top = entry.get("snowTopCm")
                 sj_base = entry.get("snowBaseCm")
+                used_sj = False
                 if is_today and sj_top is not None and (
                     rid not in tenki_top_ids or now_jst.hour < 9
                 ):
                     resort["snowTopCm"] = sj_top
+                    used_sj = True
                 if sj_base is not None and (
                     (is_today and (sj_top is None or resort.get("snowTopCm") == sj_top))
                     or (sj_top is not None and resort.get("snowTopCm") == sj_top)
                 ):
                     resort["snowBaseCm"] = sj_base
+                    used_sj = True
+                if used_sj:
+                    add_source(rid, "SnowJapan", SNOWJAPAN_URL)
             successes.append("snowjapan")
         else:
             failures.append("snowjapan: 解析無結果，略過補充")
     except Exception as exc:  # noqa: BLE001
         failures.append(f"snowjapan: {exc}")
+
+    for resort in data["resorts"]:
+        if resort_sources[resort["id"]]:
+            resort["sources"] = resort_sources[resort["id"]]
 
     try:
         town = parse_town_hall(fetch_text(TOWN_HALL_URL))
