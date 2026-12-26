@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-26 09:11",
+  "asOfJst": "2026-12-26 11:22",
   "forecast": [
     {
       "date": "2026-12-27",
@@ -69,7 +69,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": 10,
-      "snowfall24hCm": 18,
+      "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
       "sources": [
         {
@@ -100,7 +100,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 18,
+      "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13151/",
       "sources": [
         {
@@ -127,7 +127,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 18,
+      "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13124/",
       "sources": [
         {
@@ -154,7 +154,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 20,
+      "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13122/",
       "sources": [
         {
@@ -181,7 +181,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 10,
-      "snowfall24hCm": 23,
+      "snowfall24hCm": 29,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13155/",
       "sources": [
         {
@@ -212,7 +212,7 @@
       "pinned": false,
       "snowBaseCm": 20,
       "snowTopCm": 40,
-      "snowfall24hCm": 25,
+      "snowfall24hCm": 29,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13117/",
       "sources": [
         {
@@ -239,20 +239,16 @@
       "liveCamUrl": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
       "nameJa": "苗場",
       "nameZh": "苗場",
-      "note": "tenki.jp 狀況：一部滑走可，雪質：湿り雪",
+      "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
       "pinned": false,
-      "snowBaseCm": 5,
-      "snowTopCm": 20,
+      "snowBaseCm": null,
+      "snowTopCm": 40,
       "snowfall24hCm": 27,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13114/",
       "sources": [
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13114/"
-        },
-        {
-          "label": "SnowJapan",
-          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
         }
       ],
       "status": "open",
@@ -274,7 +270,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 5,
-      "snowfall24hCm": 23,
+      "snowfall24hCm": 29,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13119/",
       "sources": [
         {
@@ -305,7 +301,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 10,
-      "snowfall24hCm": 23,
+      "snowfall24hCm": 29,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13161/",
       "sources": [
         {
@@ -336,7 +332,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 23,
+      "snowfall24hCm": 29,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/10222/",
       "sources": [
         {
@@ -363,7 +359,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 18,
+      "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13112/",
       "sources": [
         {
@@ -417,7 +413,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 18,
+      "snowfall24hCm": 25,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13121/",
       "sources": [
         {
@@ -444,7 +440,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": null,
-      "snowfall24hCm": 6,
+      "snowfall24hCm": 11,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13125/",
       "sources": [
         {
