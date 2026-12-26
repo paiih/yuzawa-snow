@@ -7,6 +7,9 @@
   岩原頁「2週間天気…発表」發表時間存入 forecastPublishedAtJst。
 - 越後湯沢観光ナビ（e-yuzawa.gr.jp/ski-print/）：補充湯澤町內 11 場清晨官方回報積雪、
   開幕前積雪以及中里スノーウッド（tenki.jp 無頁面）之營業狀態。
+- 各雪場官方網站（OFFICIAL_SCRAPE_IDS，共 7 場靜態 HTML）：補充積雪量
+  （神立另補開放纜車／雪道數、舞子若公布山麓值一併補上）；失敗時略過不影響更新。
+  全部 14 場官方網址定義於 OFFICIAL_URLS，每次執行寫入 officialUrl。
 - SnowJapan Yuzawa Now：補充每日查證官網後發布之各雪場山麓／山頂雙積雪
   （僅在當日報表或山頂值一致時寫入 snowBaseCm，避免新舊錯配）。
 - 湯澤町役場積雪頁：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
@@ -68,6 +71,35 @@ LIVE_CAM_URLS = {
     "yuzawa-kogen": "https://www.yuzawakogen.com/live_camera/",
     "nakazato-snow-wood": "https://www.angel-g.co.jp/webcamera/",
 }
+
+# 全部 14 個雪場的官方網站網址（每次執行寫入 officialUrl 供前端展開列直接開啟）。
+OFFICIAL_URLS = {
+    "iwappara": "https://iwa-ppara.com/",
+    "kandatsu": "https://www.kandatsu.com/",
+    "maiko": "https://www.maiko-resort.com/winter.html",
+    "ishiuchi": "https://ishiuchi.or.jp/winter/",
+    "gala": "https://gala.co.jp/winter/",
+    "kagura": "https://www.princehotels.co.jp/ski/kagura/",
+    "naeba": "https://www.princehotels.co.jp/ski/naeba/",
+    "yuzawa-kogen": "https://www.yuzawakogen.com/",
+    "naspa": "https://www.naspa.co.jp/ski/",
+    "ipponsugi": "https://www.ipponsugi.net/",
+    "yuzawa-nakazato": "https://www.yuzawa-nakazato.com/winter/",
+    "nakazato-snow-wood": "https://www.angel-g.co.jp/",
+    "yuzawa-park": "https://www.park-resort.com/ski/",
+    "joetsu-kokusai": "https://jkokusai.co.jp/ski/gelande/",
+}
+
+# 靜態 HTML 可直接穩定抓取固定積雪欄位的 7 個官網。
+OFFICIAL_SCRAPE_IDS = (
+    "iwappara",
+    "kandatsu",
+    "maiko",
+    "gala",
+    "naspa",
+    "yuzawa-nakazato",
+    "joetsu-kokusai",
+)
 
 TOWN_HALL_URL = (
     "https://www.town.yuzawa.lg.jp/kurashinojoho/"
@@ -487,6 +519,45 @@ def parse_snowjapan(text):
     return report_date, results
 
 
+def parse_official(resort_id, text):
+    """解析 7 個靜態 HTML 官網的固定積雪（與開放數）欄位；未公布回傳空 dict。"""
+    result = {}
+    if resort_id == "kandatsu":
+        m = re.search(r"気象データ.*?積雪\s*(\d+)\s*cm", text)
+        if m:
+            result["snowTopCm"] = int(m.group(1))
+        m_lift = re.search(r"リフト\s*[（(]\s*(\d+)\s*/\s*\d+\s*[）)]", text)
+        if m_lift:
+            result["liftsOpen"] = int(m_lift.group(1))
+        m_course = re.search(r"コース\s*[（(]\s*(\d+)\s*/\s*\d+\s*[）)]", text)
+        if m_course:
+            result["coursesOpen"] = int(m_course.group(1))
+    elif resort_id == "maiko":
+        m = re.search(r"積雪\s*山頂\s*[:：]\s*(\d+)\s*cm", text)
+        if m:
+            result["snowTopCm"] = int(m.group(1))
+        m_base = re.search(r"積雪.*?山麓\s*[:：]\s*(\d+)\s*cm", text)
+        if m_base:
+            result["snowBaseCm"] = int(m_base.group(1))
+    elif resort_id == "joetsu-kokusai":
+        m = re.search(r"積雪\s*[:：]?\s*(\d+)\s*cm", text)
+        if m:
+            result["snowTopCm"] = int(m.group(1))
+    elif resort_id == "yuzawa-nakazato":
+        m = re.search(r"気温\s*(?:-|-?[\d.]+)\s*℃\s*積雪\s*(\d+)\s*cm", text)
+        if m:
+            result["snowTopCm"] = int(m.group(1))
+    elif resort_id == "iwappara":
+        m = re.search(r"本日の天気\s*積雪\s*気温\s*(\d+)\s*cm", text)
+        if m:
+            result["snowTopCm"] = int(m.group(1))
+    elif resort_id in ("gala", "naspa"):
+        m = re.search(r"積雪\s*(\d+)\s*cm\s*雪質", text)
+        if m:
+            result["snowTopCm"] = int(m.group(1))
+    return result
+
+
 def should_stop(now_jst):
     """2027-04-01 00:00 JST 之後回傳 True（雪季結束，停止更新）。"""
     return now_jst >= STOP_AT_JST
@@ -515,6 +586,7 @@ def main():
 
     for resort in data["resorts"]:
         resort["liveCamUrl"] = LIVE_CAM_URLS.get(resort["id"])
+        resort["officialUrl"] = OFFICIAL_URLS.get(resort["id"])
         tenki_id = TENKI_IDS.get(resort["id"])
         if tenki_id is None:
             continue
@@ -574,7 +646,28 @@ def main():
     except Exception as exc:  # noqa: BLE001
         failures.append(f"e-yuzawa: {exc}")
 
-    # 補充來源 2：SnowJapan Yuzawa Now（補各雪場官網查證的山麓/山頂雙積雪）
+    # 補充來源 2：7 個靜態 HTML 雪場官網（官網數據優先覆寫積雪／神立開放數）
+    official_ok = []
+    for rid in OFFICIAL_SCRAPE_IDS:
+        resort = resorts_by_id.get(rid)
+        url = OFFICIAL_URLS.get(rid)
+        if resort is None or not url:
+            continue
+        try:
+            parsed = parse_official(rid, fetch_text(url))
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"official:{rid}: {exc}")
+            time.sleep(REQUEST_INTERVAL_SEC)
+            continue
+        if parsed:
+            resort.update(parsed)
+            add_source(rid, "官網", url)
+            official_ok.append(rid)
+        time.sleep(REQUEST_INTERVAL_SEC)
+    if official_ok:
+        successes.append(f"official({','.join(official_ok)})")
+
+    # 補充來源 3：SnowJapan Yuzawa Now（補各雪場官網查證的山麓/山頂雙積雪）
     # 僅在當日報表，或報表山頂值與目前 snowTopCm 一致時套用 snowBaseCm，避免新舊錯配。
     try:
         sj_date, sj_map = parse_snowjapan(fetch_text(SNOWJAPAN_URL))
