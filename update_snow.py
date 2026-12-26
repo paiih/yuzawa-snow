@@ -648,6 +648,7 @@ def main():
 
     # 補充來源 2：7 個靜態 HTML 雪場官網（官網數據優先覆寫積雪／神立開放數）
     official_ok = []
+    official_top_ids = set()
     for rid in OFFICIAL_SCRAPE_IDS:
         resort = resorts_by_id.get(rid)
         url = OFFICIAL_URLS.get(rid)
@@ -660,6 +661,8 @@ def main():
             time.sleep(REQUEST_INTERVAL_SEC)
             continue
         if parsed:
+            if "snowTopCm" in parsed:
+                official_top_ids.add(rid)
             resort.update(parsed)
             add_source(rid, "官網", url)
             official_ok.append(rid)
@@ -680,8 +683,11 @@ def main():
                 sj_top = entry.get("snowTopCm")
                 sj_base = entry.get("snowBaseCm")
                 used_sj = False
-                if is_today and sj_top is not None and (
-                    rid not in tenki_top_ids or now_jst.hour < 9
+                if (
+                    is_today
+                    and sj_top is not None
+                    and rid not in official_top_ids
+                    and (rid not in tenki_top_ids or now_jst.hour < 9)
                 ):
                     resort["snowTopCm"] = sj_top
                     used_sj = True
