@@ -170,7 +170,8 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
     const sourceLinks = Array.isArray(r.sources) && r.sources.length
       ? r.sources.map(s => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>").join("、")
       : (r.sourceUrl ? '<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">' + esc(r.sourceUrl) + "</a>" : "—");
-    const officialLink = r.officialUrl
+    const hasOfficialSource = Array.isArray(r.sources) && r.sources.some(s => s.url === r.officialUrl || s.label === "官網");
+    const officialLink = r.officialUrl && !hasOfficialSource
       ? '<span><a href="' + esc(r.officialUrl) + '" target="_blank" rel="noopener">官方網站 ↗</a></span>'
       : "";
     const detail =
