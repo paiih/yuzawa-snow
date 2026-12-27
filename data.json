@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-27 18:30",
+  "asOfJst": "2026-12-27 21:30",
   "forecast": [
     {
       "date": "2026-12-28",
@@ -10,14 +10,14 @@
     },
     {
       "date": "2026-12-29",
-      "snowfallCm": 34,
+      "snowfallCm": 37,
       "tempHighC": 0,
-      "tempLowC": -4,
+      "tempLowC": -3,
       "weather": "雪"
     },
     {
       "date": "2026-12-30",
-      "snowfallCm": 29,
+      "snowfallCm": 28,
       "tempHighC": -1,
       "tempLowC": -5,
       "weather": "雪"
@@ -51,14 +51,14 @@
       "weather": "雪"
     }
   ],
-  "forecastPublishedAtJst": "2026-12-27 16:00",
+  "forecastPublishedAtJst": "2026-12-27 18:00",
   "forecastSourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
   "resorts": [
     {
       "coursesOpen": null,
       "coursesTotal": 20,
-      "forecast3dCm": 68,
-      "forecast7dCm": 187,
+      "forecast3dCm": 70,
+      "forecast7dCm": 189,
       "id": "iwappara",
       "liftsOpen": null,
       "liftsTotal": 9,
@@ -78,10 +78,6 @@
           "url": "https://tenki.jp/season/ski/4/18/13113/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
-        },
-        {
           "label": "官網",
           "url": "https://iwa-ppara.com/"
         }
@@ -93,8 +89,8 @@
     {
       "coursesOpen": 0,
       "coursesTotal": 16,
-      "forecast3dCm": 60,
-      "forecast7dCm": 161,
+      "forecast3dCm": 62,
+      "forecast7dCm": 163,
       "id": "kandatsu",
       "liftsOpen": 0,
       "liftsTotal": 6,
@@ -112,10 +108,6 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13151/"
-        },
-        {
-          "label": "官網",
-          "url": "https://www.kandatsu.com/"
         }
       ],
       "status": "open",
@@ -125,8 +117,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 26,
-      "forecast3dCm": 67,
-      "forecast7dCm": 184,
+      "forecast3dCm": 69,
+      "forecast7dCm": 186,
       "id": "maiko",
       "liftsOpen": null,
       "liftsTotal": 10,
@@ -157,8 +149,8 @@
     {
       "coursesOpen": 6,
       "coursesTotal": 23,
-      "forecast3dCm": 82,
-      "forecast7dCm": 210,
+      "forecast3dCm": 85,
+      "forecast7dCm": 213,
       "id": "ishiuchi",
       "liftsOpen": 5,
       "liftsTotal": 14,
@@ -189,8 +181,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 12,
-      "forecast3dCm": 71,
-      "forecast7dCm": 186,
+      "forecast3dCm": 74,
+      "forecast7dCm": 189,
       "id": "gala",
       "liftsOpen": null,
       "liftsTotal": 9,
@@ -217,8 +209,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 32,
-      "forecast3dCm": 42,
-      "forecast7dCm": 132,
+      "forecast3dCm": 44,
+      "forecast7dCm": 134,
       "id": "kagura",
       "liftsOpen": null,
       "liftsTotal": 19,
@@ -245,8 +237,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 24,
-      "forecast3dCm": 26,
-      "forecast7dCm": 92,
+      "forecast3dCm": 28,
+      "forecast7dCm": 94,
       "id": "naeba",
       "liftsOpen": null,
       "liftsTotal": 12,
@@ -273,8 +265,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 8,
-      "forecast3dCm": 71,
-      "forecast7dCm": 186,
+      "forecast3dCm": 74,
+      "forecast7dCm": 189,
       "id": "yuzawa-kogen",
       "liftsOpen": null,
       "liftsTotal": 5,
@@ -292,10 +284,6 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13119/"
-        },
-        {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
         }
       ],
       "status": "delayed",
@@ -305,8 +293,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 8,
-      "forecast3dCm": 61,
-      "forecast7dCm": 167,
+      "forecast3dCm": 62,
+      "forecast7dCm": 168,
       "id": "naspa",
       "liftsOpen": null,
       "liftsTotal": 5,
@@ -326,10 +314,6 @@
           "url": "https://tenki.jp/season/ski/4/18/13161/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
-        },
-        {
           "label": "官網",
           "url": "https://www.naspa.co.jp/ski/"
         }
@@ -341,8 +325,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 1,
-      "forecast3dCm": 53,
-      "forecast7dCm": 154,
+      "forecast3dCm": 52,
+      "forecast7dCm": 153,
       "id": "ipponsugi",
       "liftsOpen": null,
       "liftsTotal": null,
@@ -369,8 +353,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 17,
-      "forecast3dCm": 58,
-      "forecast7dCm": 158,
+      "forecast3dCm": 60,
+      "forecast7dCm": 160,
       "id": "yuzawa-nakazato",
       "liftsOpen": null,
       "liftsTotal": 6,
@@ -453,8 +437,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 22,
-      "forecast3dCm": 77,
-      "forecast7dCm": 203,
+      "forecast3dCm": 80,
+      "forecast7dCm": 206,
       "id": "joetsu-kokusai",
       "liftsOpen": null,
       "liftsTotal": 19,
