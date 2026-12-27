@@ -22,12 +22,14 @@
 data.json；workflow 排程仍會觸發但無變更可 commit，實質停止更新。
 """
 
+import argparse
 import json
 import re
 import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -604,19 +606,210 @@ def should_stop(now_jst):
     return now_jst >= STOP_AT_JST
 
 
-def main():
+def fetch_tenki_all(resort_ids, today):
+    """同網域禮貌序列抓取 tenki.jp，最後一筆抓完後不再多餘 sleep。"""
+    target_ids = [rid for rid in resort_ids if TENKI_IDS.get(rid) is not None]
+    results = {}
+    failures = []
+    for idx, rid in enumerate(target_ids):
+        tenki_id = TENKI_IDS[rid]
+        url = f"https://tenki.jp/season/ski/4/18/{tenki_id}/"
+        try:
+            parsed = parse_tenki(fetch_text(url), today)
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"{rid}: {exc}")
+        else:
+            if not parsed:
+                failures.append(f"{rid}: 解析無結果，保留舊值")
+            else:
+                results[rid] = (url, parsed)
+        if idx < len(target_ids) - 1:
+            time.sleep(REQUEST_INTERVAL_SEC)
+    return results, failures
+
+
+def fetch_e_yuzawa_source():
+    try:
+        return parse_e_yuzawa(fetch_html(E_YUZAWA_URL)), None
+    except Exception as exc:  # noqa: BLE001
+        return None, f"e-yuzawa: {exc}"
+
+
+def fetch_official_source(rid):
+    url = OFFICIAL_URLS.get(rid)
+    if not url:
+        return rid, None, None
+    try:
+        return rid, parse_official(rid, fetch_text(url)), None
+    except Exception as exc:  # noqa: BLE001
+        return rid, None, f"official:{rid}: {exc}"
+
+
+def fetch_snowjapan_source():
+    try:
+        return parse_snowjapan(fetch_text(SNOWJAPAN_URL)), None
+    except Exception as exc:  # noqa: BLE001
+        return None, f"snowjapan: {exc}"
+
+
+def fetch_town_hall_source():
+    try:
+        return parse_town_hall(fetch_text(TOWN_HALL_URL)), None
+    except Exception as exc:  # noqa: BLE001
+        return None, f"townHall: {exc}"
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="更新越後湯澤積雪情報 data.json（不同網域並發抓取，tenki.jp 同網域序列抓取）。"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="執行完整抓取與合併流程，但不寫回 data.json。",
+    )
+    parser.add_argument(
+        "--only",
+        metavar="TARGETS",
+        help=(
+            "僅抓取指定來源（自動不寫回 data.json，以 JSON 輸出解析結果與耗時）。"
+            "支援：tenki、tenki:<resort_id>、e-yuzawa、official、official:<resort_id>、"
+            "snowjapan、townhall，可用逗號分隔多項。"
+        ),
+    )
+    return parser.parse_args(argv)
+
+
+def run_only(targets_raw, today, started_at):
+    targets = [t.strip() for t in targets_raw.split(",") if t.strip()]
+    if not targets:
+        print("ERROR --only 需要至少一個目標", file=sys.stderr)
+        return 2
+
+    tenki_ids = []
+    official_ids = []
+    want_ey = False
+    want_sj = False
+    want_town = False
+    for target in targets:
+        if target == "tenki":
+            for rid in TENKI_IDS:
+                if rid not in tenki_ids:
+                    tenki_ids.append(rid)
+        elif target.startswith("tenki:"):
+            rid = target.split(":", 1)[1].strip()
+            if rid not in TENKI_IDS:
+                print(f"ERROR 未知的 tenki 雪場 id: {rid}", file=sys.stderr)
+                return 2
+            if rid not in tenki_ids:
+                tenki_ids.append(rid)
+        elif target == "e-yuzawa":
+            want_ey = True
+        elif target == "official":
+            for rid in OFFICIAL_SCRAPE_IDS:
+                if rid not in official_ids:
+                    official_ids.append(rid)
+        elif target.startswith("official:"):
+            rid = target.split(":", 1)[1].strip()
+            if rid not in OFFICIAL_SCRAPE_IDS:
+                print(f"ERROR 不支援官網直抓的雪場 id: {rid}", file=sys.stderr)
+                return 2
+            if rid not in official_ids:
+                official_ids.append(rid)
+        elif target == "snowjapan":
+            want_sj = True
+        elif target == "townhall":
+            want_town = True
+        else:
+            print(f"ERROR 不支援的 --only 目標: {target}", file=sys.stderr)
+            return 2
+
+    output = {}
+    errors = []
+    max_workers = max(
+        1,
+        (1 if tenki_ids else 0)
+        + (1 if want_ey else 0)
+        + len(official_ids)
+        + (1 if want_sj else 0)
+        + (1 if want_town else 0),
+    )
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        tenki_fut = (
+            executor.submit(fetch_tenki_all, tenki_ids, today) if tenki_ids else None
+        )
+        ey_fut = executor.submit(fetch_e_yuzawa_source) if want_ey else None
+        official_futs = {
+            rid: executor.submit(fetch_official_source, rid) for rid in official_ids
+        }
+        sj_fut = executor.submit(fetch_snowjapan_source) if want_sj else None
+        town_fut = executor.submit(fetch_town_hall_source) if want_town else None
+
+        if tenki_fut is not None:
+            tenki_res, tenki_err = tenki_fut.result()
+            output["tenki"] = {rid: parsed for rid, (_, parsed) in tenki_res.items()}
+            errors.extend(tenki_err)
+        if ey_fut is not None:
+            ey_map, ey_err = ey_fut.result()
+            if ey_err:
+                errors.append(ey_err)
+            else:
+                output["e-yuzawa"] = ey_map
+        if official_futs:
+            official_out = {}
+            for rid in official_ids:
+                _, parsed, err = official_futs[rid].result()
+                if err:
+                    errors.append(err)
+                else:
+                    official_out[rid] = parsed
+            output["official"] = official_out
+        if sj_fut is not None:
+            sj_res, sj_err = sj_fut.result()
+            if sj_err:
+                errors.append(sj_err)
+            elif sj_res:
+                sj_date, sj_map = sj_res
+                output["snowjapan"] = {
+                    "reportDate": sj_date.isoformat() if sj_date else None,
+                    "resorts": sj_map,
+                }
+        if town_fut is not None:
+            town, town_err = town_fut.result()
+            if town_err:
+                errors.append(town_err)
+            else:
+                output["townhall"] = town
+
+    elapsed = time.monotonic() - started_at
+    payload = {
+        "elapsedSec": round(elapsed, 2),
+        "results": output,
+        "errors": errors,
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    started_at = time.monotonic()
     now_jst = datetime.now(JST)
-    if should_stop(now_jst):
+    if should_stop(now_jst) and not args.only:
         print(
             f"stopped: {now_jst.strftime('%Y-%m-%d %H:%M')} JST 已過 "
             "2027-03-31，雪季結束，不抓數據、不寫 data.json"
         )
         return 0
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     today = now_jst.date()
+    if args.only:
+        return run_only(args.only, today, started_at)
+
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     successes = []
     failures = []
     resorts_by_id = {r["id"]: r for r in data["resorts"]}
+    resort_ids = [r["id"] for r in data["resorts"]]
     tenki_top_ids = set()
     tenki_success_count = 0
     prev_top_by_id = {r["id"]: r.get("snowTopCm") for r in data["resorts"]}
@@ -628,77 +821,85 @@ def main():
         if not any(s["url"] == url for s in items):
             items.append({"label": label, "url": url})
 
+    # 並發抓取不同網域來源；tenki.jp 同網域內部仍維持禮貌序列抓取與間隔。
+    with ThreadPoolExecutor(max_workers=12) as executor:
+        tenki_fut = executor.submit(fetch_tenki_all, resort_ids, today)
+        ey_fut = executor.submit(fetch_e_yuzawa_source)
+        official_futs = {
+            rid: executor.submit(fetch_official_source, rid)
+            for rid in OFFICIAL_SCRAPE_IDS
+        }
+        sj_fut = executor.submit(fetch_snowjapan_source)
+        town_fut = executor.submit(fetch_town_hall_source)
+
+        tenki_results, tenki_failures = tenki_fut.result()
+        ey_map, ey_err = ey_fut.result()
+        official_results = {
+            rid: official_futs[rid].result() for rid in OFFICIAL_SCRAPE_IDS
+        }
+        sj_result, sj_err = sj_fut.result()
+        town_result, town_err = town_fut.result()
+
+    # 以下於主執行緒嚴格依原本順序合併，確保資料覆寫優先序與語意不變。
+    failures.extend(tenki_failures)
     for resort in data["resorts"]:
-        resort["liveCamUrl"] = LIVE_CAM_URLS.get(resort["id"])
-        resort["officialUrl"] = OFFICIAL_URLS.get(resort["id"])
-        tenki_id = TENKI_IDS.get(resort["id"])
-        if tenki_id is None:
+        rid = resort["id"]
+        resort["liveCamUrl"] = LIVE_CAM_URLS.get(rid)
+        resort["officialUrl"] = OFFICIAL_URLS.get(rid)
+        if rid not in tenki_results:
             continue
-        url = f"https://tenki.jp/season/ski/4/18/{tenki_id}/"
-        try:
-            parsed = parse_tenki(fetch_text(url), today)
-        except Exception as exc:  # noqa: BLE001
-            failures.append(f"{resort['id']}: {exc}")
-            time.sleep(REQUEST_INTERVAL_SEC)
-            continue
-        if not parsed:
-            failures.append(f"{resort['id']}: 解析無結果，保留舊值")
-            time.sleep(REQUEST_INTERVAL_SEC)
-            continue
+        url, parsed = tenki_results[rid]
         forecast = parsed.pop("forecast", None)
         published = parsed.pop("forecastPublishedAtJst", None)
         if "snowTopCm" in parsed:
-            tenki_top_ids.add(resort["id"])
+            tenki_top_ids.add(rid)
         resort.update(parsed)
         resort["sourceUrl"] = url
-        add_source(resort["id"], "tenki.jp", url)
-        if resort["id"] == "iwappara" and forecast:
+        add_source(rid, "tenki.jp", url)
+        if rid == "iwappara" and forecast:
             data["forecast"] = forecast
             data["forecastSourceUrl"] = url
-        if resort["id"] == "iwappara" and published:
+        if rid == "iwappara" and published:
             data["forecastPublishedAtJst"] = published
-        successes.append(resort["id"])
+        successes.append(rid)
         tenki_success_count += 1
-        time.sleep(REQUEST_INTERVAL_SEC)
 
     # 補充來源 1：越後湯沢観光ナビ（補開幕前積雪、清晨更新與中里スノーウッド狀態）
-    try:
-        ey_map = parse_e_yuzawa(fetch_html(E_YUZAWA_URL))
-        if ey_map:
-            for rid, entry in ey_map.items():
-                resort = resorts_by_id.get(rid)
-                if resort is None:
-                    continue
-                if rid == "nakazato-snow-wood":
-                    if "status" in entry:
-                        resort["status"] = entry["status"]
-                    if "statusJa" in entry:
-                        resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
-                    if "snowDepthCm" in entry:
-                        resort["snowTopCm"] = entry["snowDepthCm"]
-                    resort["sourceUrl"] = E_YUZAWA_URL
-                    add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
-                    continue
-                if "snowDepthCm" in entry and (
-                    rid not in tenki_top_ids
-                    or (entry.get("updatedDate") == today and now_jst.hour < 9)
-                ):
+    if ey_err:
+        failures.append(ey_err)
+    elif ey_map:
+        for rid, entry in ey_map.items():
+            resort = resorts_by_id.get(rid)
+            if resort is None:
+                continue
+            if rid == "nakazato-snow-wood":
+                if "status" in entry:
+                    resort["status"] = entry["status"]
+                if "statusJa" in entry:
+                    resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
+                if "snowDepthCm" in entry:
                     resort["snowTopCm"] = entry["snowDepthCm"]
-                    add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
-                if (
-                    entry.get("updatedDate") == today
-                    and entry.get("status") == "open"
-                    and resort.get("status") == "delayed"
-                ):
-                    resort["status"] = "open"
-                    if entry.get("statusJa"):
-                        resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
-                    add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
-            successes.append("e-yuzawa")
-        else:
-            failures.append("e-yuzawa: 解析無結果，略過補充")
-    except Exception as exc:  # noqa: BLE001
-        failures.append(f"e-yuzawa: {exc}")
+                resort["sourceUrl"] = E_YUZAWA_URL
+                add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
+                continue
+            if "snowDepthCm" in entry and (
+                rid not in tenki_top_ids
+                or (entry.get("updatedDate") == today and now_jst.hour < 9)
+            ):
+                resort["snowTopCm"] = entry["snowDepthCm"]
+                add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
+            if (
+                entry.get("updatedDate") == today
+                and entry.get("status") == "open"
+                and resort.get("status") == "delayed"
+            ):
+                resort["status"] = "open"
+                if entry.get("statusJa"):
+                    resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
+                add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
+        successes.append("e-yuzawa")
+    else:
+        failures.append("e-yuzawa: 解析無結果，略過補充")
 
     # 補充來源 2：7 個靜態 HTML 雪場官網（官網數據優先覆寫積雪／神立開放數）
     official_ok = []
@@ -710,11 +911,9 @@ def main():
         url = OFFICIAL_URLS.get(rid)
         if resort is None or not url:
             continue
-        try:
-            parsed = parse_official(rid, fetch_text(url))
-        except Exception as exc:  # noqa: BLE001
-            failures.append(f"official:{rid}: {exc}")
-            time.sleep(REQUEST_INTERVAL_SEC)
+        _, parsed, err = official_results[rid]
+        if err:
+            failures.append(err)
             continue
         if parsed:
             if "snowTopCm" in parsed:
@@ -733,14 +932,15 @@ def main():
                 resort["status"] = "open"
             add_source(rid, "官網", url)
             official_ok.append(rid)
-        time.sleep(REQUEST_INTERVAL_SEC)
     if official_ok:
         successes.append(f"official({','.join(official_ok)})")
 
     # 補充來源 3：SnowJapan Yuzawa Now（補各雪場官網查證的山麓/山頂雙積雪）
     # 僅在當日報表，或報表山頂值與目前 snowTopCm 一致時套用 snowBaseCm，避免新舊錯配。
-    try:
-        sj_date, sj_map = parse_snowjapan(fetch_text(SNOWJAPAN_URL))
+    if sj_err:
+        failures.append(sj_err)
+    elif sj_result:
+        sj_date, sj_map = sj_result
         if sj_map:
             is_today = sj_date == today
             for rid, entry in sj_map.items():
@@ -785,8 +985,8 @@ def main():
             successes.append("snowjapan")
         else:
             failures.append("snowjapan: 解析無結果，略過補充")
-    except Exception as exc:  # noqa: BLE001
-        failures.append(f"snowjapan: {exc}")
+    else:
+        failures.append("snowjapan: 解析無結果，略過補充")
 
     # 山頂積雪變動且補充來源未提供新山麓值時，才清除舊山麓值，避免新舊錯配。
     for resort in data["resorts"]:
@@ -801,34 +1001,40 @@ def main():
         if resort_sources[resort["id"]]:
             resort["sources"] = resort_sources[resort["id"]]
 
-    try:
-        town = parse_town_hall(fetch_text(TOWN_HALL_URL))
-        if town:
-            data.setdefault("townHall", {}).update(town)
-            successes.append("townHall")
-        else:
-            failures.append("townHall: 解析無結果，保留舊值")
-    except Exception as exc:  # noqa: BLE001
-        failures.append(f"townHall: {exc}")
+    if town_err:
+        failures.append(town_err)
+    elif town_result:
+        data.setdefault("townHall", {}).update(town_result)
+        successes.append("townHall")
+    else:
+        failures.append("townHall: 解析無結果，保留舊值")
 
     for line in failures:
         print(f"WARN {line}", file=sys.stderr)
     print(f"updated: {', '.join(successes) if successes else '(none)'}")
 
+    elapsed = time.monotonic() - started_at
     if tenki_success_count < MIN_TENKI_SUCCESSES:
         print(
             f"ERROR tenki.jp successes {tenki_success_count}/{len(TENKI_IDS)} "
             f"below threshold {MIN_TENKI_SUCCESSES}; data.json unchanged",
             file=sys.stderr,
         )
+        print(f"elapsed={elapsed:.1f}s")
         return 1
 
     data["asOfJst"] = now_jst.strftime("%Y-%m-%d %H:%M")
+    if args.dry_run:
+        print(f"dry-run: data.json unchanged (asOfJst={data['asOfJst']} JST)")
+        print(f"elapsed={elapsed:.1f}s")
+        return 0
+
     DATA_PATH.write_text(
         json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     print(f"asOfJst={data['asOfJst']} JST")
+    print(f"elapsed={elapsed:.1f}s")
     return 0
 
 
