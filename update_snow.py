@@ -132,6 +132,7 @@ SNOWJAPAN_NAMES = {
     "Kandatsu Snow Resort": "kandatsu",
     "Maiko Snow Resort": "maiko",
     "Ishiuchi Maruyama": "ishiuchi",
+    "GALA YUZAWA MOUNTAIN RESORT": "gala",
     "GALA YUZAWA MOUNTAIN FIELD": "gala",
     "GALA Yuzawa": "gala",
     "Kagura": "kagura",
@@ -495,6 +496,7 @@ def parse_snowjapan(text):
         return report_date, {}
     section = text[start:]
     for stopper in (
+        "Other ski areas in the region",
         "Ski areas in the region that",
         "Yuzawa Now 20",
     ):
@@ -508,30 +510,52 @@ def parse_snowjapan(text):
     )
     matches = list(
         re.finditer(
-            rf"(?:^|\s)({names_pattern})\s+Official snow depth:",
+            rf"(?:^|\s)({names_pattern})\s+(?:(Information from yesterday)\s+)?Official snow depth:",
             section,
         )
     )
     results = {}
     for idx, m in enumerate(matches):
         resort_id = SNOWJAPAN_NAMES[m.group(1)]
+        is_stale = bool(m.group(2))
         block_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(section)
         block = section[m.end():block_end]
         planned = block.find("Planned operations:")
+        planned_text = ""
         if planned != -1:
-            block = block[:planned]
+            planned_text = block[planned + len("Planned operations:"):].strip()
+            depth_block = block[:planned]
+        else:
+            depth_block = block
         entry = {}
-        m_top = re.search(r"Top:\s*(\d+)\s*cm", block, re.I)
-        m_base = re.search(r"Base:\s*(\d+)\s*cm", block, re.I)
+        m_top = re.search(r"Top:\s*(\d+)\s*cm", depth_block, re.I)
+        m_base = re.search(r"Base:\s*(\d+)\s*cm", depth_block, re.I)
         if m_top:
             entry["snowTopCm"] = int(m_top.group(1))
         if m_base:
             entry["snowBaseCm"] = int(m_base.group(1))
         if not entry:
-            m_single = re.match(r"\s*(\d+)\s*cm", block, re.I)
+            m_single = re.match(r"\s*(\d+)\s*cm", depth_block, re.I)
             if m_single:
                 entry["snowTopCm"] = int(m_single.group(1))
+        if planned_text and not re.search(
+            r"\b(plans?\s+to\s+open|unclear|closed|not\s+yet|tbc|tba)\b",
+            planned_text,
+            re.I,
+        ):
+            m_lifts = re.search(r"\b(\d+)\s+lifts?\b", planned_text, re.I)
+            if m_lifts and int(m_lifts.group(1)) > 0:
+                prefix = planned_text[max(0, m_lifts.start() - 12):m_lifts.start()]
+                if not re.search(r"(?:number|no\.?)\s*$", prefix, re.I):
+                    entry["liftsOpen"] = int(m_lifts.group(1))
+            m_courses = re.search(r"\b(\d+)\s+courses?\b", planned_text, re.I)
+            if m_courses and int(m_courses.group(1)) > 0:
+                entry["coursesOpen"] = int(m_courses.group(1))
+            if "liftsOpen" in entry or "coursesOpen" in entry:
+                entry["plannedSummary"] = planned_text[:60]
         if entry:
+            if is_stale:
+                entry["stale"] = True
             results[resort_id] = entry
     return report_date, results
 
@@ -679,6 +703,8 @@ def main():
     # 補充來源 2：7 個靜態 HTML 雪場官網（官網數據優先覆寫積雪／神立開放數）
     official_ok = []
     official_top_ids = set()
+    official_lifts_ids = set()
+    official_courses_ids = set()
     for rid in OFFICIAL_SCRAPE_IDS:
         resort = resorts_by_id.get(rid)
         url = OFFICIAL_URLS.get(rid)
@@ -695,6 +721,10 @@ def main():
                 official_top_ids.add(rid)
             if "snowBaseCm" in parsed:
                 base_updated_ids.add(rid)
+            if "liftsOpen" in parsed:
+                official_lifts_ids.add(rid)
+            if "coursesOpen" in parsed:
+                official_courses_ids.add(rid)
             resort.update(parsed)
             if resort.get("status") == "delayed" and (
                 (parsed.get("liftsOpen") or 0) > 0
@@ -717,11 +747,12 @@ def main():
                 resort = resorts_by_id.get(rid)
                 if resort is None:
                     continue
+                entry_is_today = is_today and not entry.get("stale")
                 sj_top = entry.get("snowTopCm")
                 sj_base = entry.get("snowBaseCm")
                 used_sj = False
                 if (
-                    is_today
+                    entry_is_today
                     and sj_top is not None
                     and rid not in official_top_ids
                     and (rid not in tenki_top_ids or now_jst.hour < 9)
@@ -729,12 +760,26 @@ def main():
                     resort["snowTopCm"] = sj_top
                     used_sj = True
                 if sj_base is not None and (
-                    (is_today and (sj_top is None or resort.get("snowTopCm") == sj_top))
+                    (entry_is_today and (sj_top is None or resort.get("snowTopCm") == sj_top))
                     or (sj_top is not None and resort.get("snowTopCm") == sj_top)
                 ):
                     resort["snowBaseCm"] = sj_base
                     base_updated_ids.add(rid)
                     used_sj = True
+                sj_lifts = entry.get("liftsOpen")
+                sj_courses = entry.get("coursesOpen")
+                if entry_is_today and (sj_lifts or sj_courses):
+                    if sj_lifts is not None and rid not in official_lifts_ids:
+                        resort["liftsOpen"] = sj_lifts
+                        used_sj = True
+                    if sj_courses is not None and rid not in official_courses_ids:
+                        resort["coursesOpen"] = sj_courses
+                        used_sj = True
+                    if resort.get("status") == "delayed":
+                        resort["status"] = "open"
+                        if entry.get("plannedSummary"):
+                            resort["note"] = f"SnowJapan：{entry['plannedSummary']}"
+                        used_sj = True
                 if used_sj:
                     add_source(rid, "SnowJapan", SNOWJAPAN_URL)
             successes.append("snowjapan")

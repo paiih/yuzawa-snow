@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-27 09:47",
+  "asOfJst": "2026-12-27 10:08",
   "forecast": [
     {
       "date": "2026-12-28",
@@ -159,17 +159,17 @@
       "tempLowC": -10
     },
     {
-      "coursesOpen": null,
+      "coursesOpen": 6,
       "coursesTotal": 23,
       "forecast3dCm": 82,
       "forecast7dCm": 191,
       "id": "ishiuchi",
-      "liftsOpen": null,
+      "liftsOpen": 5,
       "liftsTotal": 14,
       "liveCamUrl": "https://ishiuchi.or.jp/winter/livecamera/",
       "nameJa": "石打丸山",
       "nameZh": "石打丸山",
-      "note": "tenki.jp 狀況：オープン前",
+      "note": "SnowJapan：5 lifts and 6 courses",
       "officialUrl": "https://ishiuchi.or.jp/winter/",
       "pinned": true,
       "snowBaseCm": null,
@@ -186,7 +186,7 @@
           "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
         }
       ],
-      "status": "delayed",
+      "status": "open",
       "tempHighC": -3,
       "tempLowC": -10
     },
