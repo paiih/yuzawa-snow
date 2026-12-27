@@ -15,7 +15,7 @@
 - 湯澤町役場積雪頁：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
 
 抓取或解析失敗的欄位保留 data.json 舊值，不清成 null；
-全部來源失敗時不寫檔並以非零狀態結束（workflow 不會 commit）。
+主來源 tenki.jp 成功數低於 7/13 時不寫檔並以非零狀態結束（workflow 不會 commit）。
 
 停止日期：2027 年 3 月底雪季結束，自動更新只到 2027-03-31（日本時間）
 全天為止。2027-04-01 00:00 JST 之後直接結束，不抓數據、不寫
@@ -26,6 +26,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -40,6 +41,7 @@ USER_AGENT = "yuzawa-snow-updater/1.0 (+https://github.com/paiih/yuzawa-snow)"
 REQUEST_INTERVAL_SEC = 1.5
 TIMEOUT_SEC = 20
 MAX_RETRIES = 2
+MIN_TENKI_SUCCESSES = 7
 
 # tenki.jp 雪場 ID（https://tenki.jp/season/ski/4/18/<id>/）
 TENKI_IDS = {
@@ -232,7 +234,17 @@ def fetch_html(url):
             )
             with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as resp:
                 raw = resp.read()
-            return raw.decode("utf-8", errors="replace")
+                charset = resp.headers.get_content_charset() or "utf-8"
+            try:
+                return raw.decode(charset, errors="replace")
+            except LookupError:
+                return raw.decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if 400 <= exc.code < 500 and exc.code != 429:
+                break
+            if attempt < MAX_RETRIES:
+                time.sleep(2 * (attempt + 1))
         except Exception as exc:  # noqa: BLE001 - 記錄後重試
             last_error = exc
             if attempt < MAX_RETRIES:
@@ -307,8 +319,7 @@ def parse_tenki(text, today):
             note += f"，雪質：{snow_quality}"
         result["note"] = note
         # tenki.jp 僅提供單一積雪值（對應山頂／最大積雪），寫入 snowTopCm；
-        # 山麓積雪未由 tenki.jp 提供，固定為 None 避免與山頂值混淆。
-        result["snowBaseCm"] = None
+        # 不預先清除 snowBaseCm，改於 main() 依山頂是否變動與補充來源結果決定保留或清除。
         if depth != "---":
             result["snowTopCm"] = int(depth[:-2])
         result["snowfall24hCm"] = int(snowfall24)
@@ -373,7 +384,13 @@ def parse_tenki(text, today):
         )
 
     forecast.sort(key=lambda f: f["date"])
-    if len(forecast) >= 7:
+    expected_dates = [
+        (today + timedelta(days=i)).isoformat() for i in range(1, 8)
+    ]
+    if (
+        len(forecast) >= 7
+        and [f["date"] for f in forecast[:7]] == expected_dates
+    ):
         result["forecast"] = forecast[:7]
         result["forecast3dCm"] = sum(f["snowfallCm"] for f in forecast[:3])
         result["forecast7dCm"] = sum(f["snowfallCm"] for f in forecast[:7])
@@ -577,6 +594,9 @@ def main():
     failures = []
     resorts_by_id = {r["id"]: r for r in data["resorts"]}
     tenki_top_ids = set()
+    tenki_success_count = 0
+    prev_top_by_id = {r["id"]: r.get("snowTopCm") for r in data["resorts"]}
+    base_updated_ids = set()
     resort_sources = {r["id"]: [] for r in data["resorts"]}
 
     def add_source(rid, label, url):
@@ -614,6 +634,7 @@ def main():
         if resort["id"] == "iwappara" and published:
             data["forecastPublishedAtJst"] = published
         successes.append(resort["id"])
+        tenki_success_count += 1
         time.sleep(REQUEST_INTERVAL_SEC)
 
     # 補充來源 1：越後湯沢観光ナビ（補開幕前積雪、清晨更新與中里スノーウッド狀態）
@@ -640,6 +661,15 @@ def main():
                 ):
                     resort["snowTopCm"] = entry["snowDepthCm"]
                     add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
+                if (
+                    entry.get("updatedDate") == today
+                    and entry.get("status") == "open"
+                    and resort.get("status") == "delayed"
+                ):
+                    resort["status"] = "open"
+                    if entry.get("statusJa"):
+                        resort["note"] = f"越後湯沢観光ナビ 狀況：{entry['statusJa']}"
+                    add_source(rid, "越後湯沢観光ナビ", E_YUZAWA_URL)
             successes.append("e-yuzawa")
         else:
             failures.append("e-yuzawa: 解析無結果，略過補充")
@@ -663,7 +693,14 @@ def main():
         if parsed:
             if "snowTopCm" in parsed:
                 official_top_ids.add(rid)
+            if "snowBaseCm" in parsed:
+                base_updated_ids.add(rid)
             resort.update(parsed)
+            if resort.get("status") == "delayed" and (
+                (parsed.get("liftsOpen") or 0) > 0
+                or (parsed.get("coursesOpen") or 0) > 0
+            ):
+                resort["status"] = "open"
             add_source(rid, "官網", url)
             official_ok.append(rid)
         time.sleep(REQUEST_INTERVAL_SEC)
@@ -696,6 +733,7 @@ def main():
                     or (sj_top is not None and resort.get("snowTopCm") == sj_top)
                 ):
                     resort["snowBaseCm"] = sj_base
+                    base_updated_ids.add(rid)
                     used_sj = True
                 if used_sj:
                     add_source(rid, "SnowJapan", SNOWJAPAN_URL)
@@ -704,6 +742,15 @@ def main():
             failures.append("snowjapan: 解析無結果，略過補充")
     except Exception as exc:  # noqa: BLE001
         failures.append(f"snowjapan: {exc}")
+
+    # 山頂積雪變動且補充來源未提供新山麓值時，才清除舊山麓值，避免新舊錯配。
+    for resort in data["resorts"]:
+        rid = resort["id"]
+        if (
+            rid not in base_updated_ids
+            and resort.get("snowTopCm") != prev_top_by_id.get(rid)
+        ):
+            resort["snowBaseCm"] = None
 
     for resort in data["resorts"]:
         if resort_sources[resort["id"]]:
@@ -723,8 +770,12 @@ def main():
         print(f"WARN {line}", file=sys.stderr)
     print(f"updated: {', '.join(successes) if successes else '(none)'}")
 
-    if not successes:
-        print("ERROR all sources failed; data.json unchanged", file=sys.stderr)
+    if tenki_success_count < MIN_TENKI_SUCCESSES:
+        print(
+            f"ERROR tenki.jp successes {tenki_success_count}/{len(TENKI_IDS)} "
+            f"below threshold {MIN_TENKI_SUCCESSES}; data.json unchanged",
+            file=sys.stderr,
+        )
         return 1
 
     data["asOfJst"] = now_jst.strftime("%Y-%m-%d %H:%M")
