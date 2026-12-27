@@ -3,9 +3,10 @@
 越後湯澤周邊 14 個雪場的積雪情報公開頁：狀態、山麓/山頂積雪、24 小時降雪、開放雪道、未來 3 日/7 日預測降雪、官方即時影像連結。
 公開頁：https://paiih.github.io/yuzawa-snow/
 
-- `index.html`：版面，讀取 `data.json` 渲染。
+- `index.html`：版面，讀取 `data.json` 渲染（引用 `assets/` 靜態橫幅圖檔）。
+- `assets/`：`banner.webp`、`banner-wide.webp` 雪山夜景橫幅圖檔（原內嵌於 `index.html` 的 Base64 已抽離，縮減檔案體積並改善瀏覽器快取）。
 - `data.json`：雪況快照數據。
-- `update_snow.py`：抓取程式（Python 標準函式庫，無額外依賴）。
+- `update_snow.py`：抓取程式（Python 標準函式庫，無額外依賴；不同網域並發抓取，`tenki.jp` 同網域維持序列間隔；另支援 `--dry-run` 與 `--only <targets>` 除錯參數）。
 - `.github/workflows/update-snow.yml`：透過 `workflow_dispatch` 觸發（由外部排程如 cron-job.org 呼叫 GitHub API 準時觸發，或於 repo 的 Actions 分頁手動 Run workflow），避免 GitHub Actions 內建 `schedule` 的排程延遲；每次成功抓取會更新 `asOfJst` 並 commit（2027-04-01 後停止寫檔）。
 - 自動更新只到 **2027-03-31**（日本時間）全天為止：2027 年 3 月底雪季結束，`update_snow.py` 在 2027-04-01 00:00 JST 之後直接結束、不抓數據、不寫 `data.json`。排程之後若仍觸發但無變更可 commit（空跑）；要完全停用可停用外部排程或到 repo 的 Actions 分頁選「Update snow data」→「···」→ Disable workflow。
 
@@ -24,6 +25,10 @@
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-27
+- **優化維護效率與抓取速度**（解決 [#13](https://github.com/paiih/yuzawa-snow/issues/13)）：
+  - 將 `index.html` 內嵌的兩張 Base64 WebP 橫幅圖抽離為 `assets/banner.webp` 與 `assets/banner-wide.webp`，`index.html` 由約 198 KB 縮減至約 14 KB。
+  - `update_snow.py` 改以標準庫 `ThreadPoolExecutor` 並發抓取不同網域來源（`tenki.jp` 同網域維持禮貌序列抓取與間隔），並保持原有合併優先序與語意。
+  - `update_snow.py` 新增 `--dry-run` 與 `--only <targets>` 除錯參數（支援 `tenki`、`tenki:<id>`、`e-yuzawa`、`official`、`official:<id>`、`snowjapan`、`townhall`），並印出總耗時。
 - **補解析 SnowJapan 開放纜車／雪道數與開幕狀態**（[#12](https://github.com/paiih/yuzawa-snow/pull/12)）：
   - `update_snow.py` 的 `parse_snowjapan()` 補抓 `Planned operations:` 明確的開放纜車／雪道數，當日報表有開放數時單向將 `delayed` 升為 `open`（補齊不在越後湯沢観光ナビ名單內的南魚沼雪場，如石打丸山）。
   - 修正 SnowJapan `Information from yesterday` 區塊切分、`Other ski areas in the region` 結尾截斷，以及 `GALA YUZAWA MOUNTAIN RESORT` 名稱對應。
