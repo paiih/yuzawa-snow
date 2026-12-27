@@ -16,7 +16,7 @@
 - 各雪場官方網站（靜態 HTML 可直抓之 7 場：岩原、神立、舞子、GALA、NASPA、湯沢中里、上越国際）：補充官網最新積雪量（神立另補開放纜車／雪道數、舞子若公布山麓值一併補上）；失敗時自動略過、不影響更新。かぐら／苗場因西武プリンス官網設有防爬蟲機制，維持透過 tenki.jp、越後湯沢観光ナビ與 SnowJapan 取得。全部 14 場官方網址定義於 `update_snow.py` 的 `OFFICIAL_URLS`，每次執行寫入 `officialUrl` 供展開詳情列直接開啟。
 - [SnowJapan Yuzawa Now](https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report)：補充每日查證各雪場官網後發布的山麓／山頂雙積雪（僅在當日報表或山頂值與當前 `snowTopCm` 一致時寫入 `snowBaseCm`，避免新舊資料錯配）。註：西武プリンス官網因設有防爬蟲機制，改透過此來源間接取得かぐら／苗場官方山麓值。
 - [湯澤町役場積雪情報](https://www.town.yuzawa.lg.jp/kurashinojoho/kurashi_tetsuzuki/3/3/3359.html)：積雪、今日降雪、本季最高、氣溫、天氣、觀測時間。
-- 抓取或解析失敗的欄位保留舊值，不清成 null；全部來源失敗時不 commit。
+- 抓取或解析失敗的欄位保留舊值，不清成 null；主來源 tenki.jp 成功數低於 7/13 時不寫檔並以非零結束（不 commit）。
 - 未公布欄位以 null 表示，頁面顯示 —；「山麓/頂」欄同時有山麓與山頂時顯示 `山麓/頂 cm`，僅有單一數值時顯示單一數值。影像欄只放各雪場官方 live camera 連結（定義於 `update_snow.py` 的 `LIVE_CAM_URLS`，每次執行自動套用），查不到官方連結的雪場為 null。
 
 ## 修正紀錄（Changelog）
@@ -24,6 +24,11 @@
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-27
+- **提升資料可靠性與開幕狀態即時性**（[#11](https://github.com/paiih/yuzawa-snow/pull/11)，解決 [#10](https://github.com/paiih/yuzawa-snow/issues/10)）：
+  - `update_snow.py` 新增主來源 `tenki.jp` 成功門檻（低於 `7/13` 不寫檔並回傳非零，避免 `asOfJst` 掩蓋大範圍抓取失敗）。
+  - 不再每輪預先清除 `snowBaseCm`：僅在山頂積雪變動且補充來源未提供新山麓值時清除，避免補充來源暫時失敗洗掉舊山麓值。
+  - 支援單向開幕狀態升級（`delayed → open`）：越後湯沢観光ナビ當日標示可滑走，或官網抓到開放纜車／雪道數 `> 0` 時即升為營業中，不覆寫 `suspended`。
+  - `fetch_html` 改依 HTTP `charset` 解碼（預設 UTF-8）且 4xx（非 429）不重試；`parse_tenki` 驗證未來 7 日預測日期連續才寫入。
 - **消除展開詳情列官網連結重複顯示**（[#9](https://github.com/paiih/yuzawa-snow/pull/9)）：
   - `index.html` 展開詳情列改為僅在 `sources` 未包含官網時顯示「官方網站 ↗」，已於「來源」列出「官網」的雪場不再重複顯示。
 
