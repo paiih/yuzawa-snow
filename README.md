@@ -24,6 +24,9 @@
 日期皆以日本時間（JST）為準，僅列出功能與資料結構變更（不含排程自動雪況快照 commit）。
 
 ### 2026-12-27
+- **補解析 SnowJapan 開放纜車／雪道數與開幕狀態**（[#12](https://github.com/paiih/yuzawa-snow/pull/12)）：
+  - `update_snow.py` 的 `parse_snowjapan()` 補抓 `Planned operations:` 明確的開放纜車／雪道數，當日報表有開放數時單向將 `delayed` 升為 `open`（補齊不在越後湯沢観光ナビ名單內的南魚沼雪場，如石打丸山）。
+  - 修正 SnowJapan `Information from yesterday` 區塊切分、`Other ski areas in the region` 結尾截斷，以及 `GALA YUZAWA MOUNTAIN RESORT` 名稱對應。
 - **提升資料可靠性與開幕狀態即時性**（[#11](https://github.com/paiih/yuzawa-snow/pull/11)，解決 [#10](https://github.com/paiih/yuzawa-snow/issues/10)）：
   - `update_snow.py` 新增主來源 `tenki.jp` 成功門檻（低於 `7/13` 不寫檔並回傳非零，避免 `asOfJst` 掩蓋大範圍抓取失敗）。
   - 不再每輪預先清除 `snowBaseCm`：僅在山頂積雪變動且補充來源未提供新山麓值時清除，避免補充來源暫時失敗洗掉舊山麓值。
