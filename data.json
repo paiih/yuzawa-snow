@@ -1,16 +1,16 @@
 {
-  "asOfJst": "2026-12-28 08:30",
+  "asOfJst": "2026-12-28 11:30",
   "forecast": [
     {
       "date": "2026-12-29",
       "snowfallCm": 36,
-      "tempHighC": 0,
+      "tempHighC": 1,
       "tempLowC": -3,
       "weather": "雪"
     },
     {
       "date": "2026-12-30",
-      "snowfallCm": 38,
+      "snowfallCm": 37,
       "tempHighC": -1,
       "tempLowC": -4,
       "weather": "雪"
@@ -24,48 +24,48 @@
     },
     {
       "date": "2027-01-01",
-      "snowfallCm": 40,
+      "snowfallCm": 39,
       "tempHighC": 4,
       "tempLowC": -6,
-      "weather": "雨後雪"
+      "weather": "雪或雨"
     },
     {
       "date": "2027-01-02",
       "snowfallCm": 36,
-      "tempHighC": -2,
-      "tempLowC": -6,
+      "tempHighC": -1,
+      "tempLowC": -7,
       "weather": "雪"
     },
     {
       "date": "2027-01-03",
-      "snowfallCm": 42,
+      "snowfallCm": 47,
       "tempHighC": -2,
       "tempLowC": -5,
       "weather": "雪"
     },
     {
       "date": "2027-01-04",
-      "snowfallCm": 10,
-      "tempHighC": 2,
+      "snowfallCm": 21,
+      "tempHighC": 0,
       "tempLowC": -7,
-      "weather": "陰後雪"
+      "weather": "雪"
     }
   ],
-  "forecastPublishedAtJst": "2026-12-28 06:00",
+  "forecastPublishedAtJst": "2026-12-28 08:00",
   "forecastSourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
   "resorts": [
     {
       "coursesOpen": null,
       "coursesTotal": 20,
-      "forecast3dCm": 75,
-      "forecast7dCm": 203,
+      "forecast3dCm": 74,
+      "forecast7dCm": 217,
       "id": "iwappara",
       "liftsOpen": null,
       "liftsTotal": 9,
       "liveCamUrl": "https://www.youtube.com/@iwapparachannel/live",
       "nameJa": "岩原スキー場",
       "nameZh": "岩原",
-      "note": "越後湯沢観光ナビ 狀況：一部可能",
+      "note": "tenki.jp 狀況：一部滑走可",
       "officialUrl": "https://iwa-ppara.com/",
       "pinned": true,
       "snowBaseCm": null,
@@ -78,25 +78,21 @@
           "url": "https://tenki.jp/season/ski/4/18/13113/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
-        },
-        {
           "label": "官網",
           "url": "https://iwa-ppara.com/"
         }
       ],
       "status": "open",
-      "tempHighC": 3,
-      "tempLowC": -5
+      "tempHighC": 4,
+      "tempLowC": -6
     },
     {
-      "coursesOpen": 0,
+      "coursesOpen": 5,
       "coursesTotal": 16,
-      "forecast3dCm": 67,
-      "forecast7dCm": 175,
+      "forecast3dCm": 65,
+      "forecast7dCm": 179,
       "id": "kandatsu",
-      "liftsOpen": 0,
+      "liftsOpen": 2,
       "liftsTotal": 6,
       "liveCamUrl": "https://www.kandatsu.com/live/",
       "nameJa": "神立高原",
@@ -105,7 +101,7 @@
       "officialUrl": "https://www.kandatsu.com/",
       "pinned": true,
       "snowBaseCm": null,
-      "snowTopCm": 25,
+      "snowTopCm": 30,
       "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13151/",
       "sources": [
@@ -114,12 +110,8 @@
           "url": "https://tenki.jp/season/ski/4/18/13151/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
-        },
-        {
-          "label": "官網",
-          "url": "https://www.kandatsu.com/"
+          "label": "SnowJapan",
+          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
         }
       ],
       "status": "open",
@@ -129,15 +121,15 @@
     {
       "coursesOpen": null,
       "coursesTotal": 26,
-      "forecast3dCm": 74,
-      "forecast7dCm": 202,
+      "forecast3dCm": 73,
+      "forecast7dCm": 213,
       "id": "maiko",
       "liftsOpen": null,
       "liftsTotal": 10,
       "liveCamUrl": null,
       "nameJa": "舞子スノーリゾート",
       "nameZh": "舞子",
-      "note": "tenki.jp 狀況：オープン前",
+      "note": "tenki.jp 狀況：一部滑走可，雪質：ザラ雪",
       "officialUrl": "https://www.maiko-resort.com/winter.html",
       "pinned": true,
       "snowBaseCm": null,
@@ -154,17 +146,17 @@
           "url": "https://www.maiko-resort.com/winter.html"
         }
       ],
-      "status": "delayed",
-      "tempHighC": 3,
+      "status": "open",
+      "tempHighC": 4,
       "tempLowC": -6
     },
     {
-      "coursesOpen": 6,
+      "coursesOpen": 8,
       "coursesTotal": 23,
-      "forecast3dCm": 89,
-      "forecast7dCm": 220,
+      "forecast3dCm": 86,
+      "forecast7dCm": 228,
       "id": "ishiuchi",
-      "liftsOpen": 5,
+      "liftsOpen": 6,
       "liftsTotal": 14,
       "liveCamUrl": "https://ishiuchi.or.jp/winter/livecamera/",
       "nameJa": "石打丸山",
@@ -180,6 +172,10 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13122/"
+        },
+        {
+          "label": "SnowJapan",
+          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
         }
       ],
       "status": "open",
@@ -189,8 +185,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 12,
-      "forecast3dCm": 78,
-      "forecast7dCm": 198,
+      "forecast3dCm": 80,
+      "forecast7dCm": 210,
       "id": "gala",
       "liftsOpen": null,
       "liftsTotal": 9,
@@ -210,8 +206,8 @@
           "url": "https://tenki.jp/season/ski/4/18/13155/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+          "label": "官網",
+          "url": "https://gala.co.jp/winter/"
         }
       ],
       "status": "open",
@@ -219,31 +215,27 @@
       "tempLowC": -7
     },
     {
-      "coursesOpen": null,
+      "coursesOpen": 20,
       "coursesTotal": 32,
-      "forecast3dCm": 50,
-      "forecast7dCm": 137,
+      "forecast3dCm": 52,
+      "forecast7dCm": 145,
       "id": "kagura",
-      "liftsOpen": null,
+      "liftsOpen": 11,
       "liftsTotal": 19,
       "liveCamUrl": "https://www.princehotels.co.jp/ski/kagura/livecamera/",
       "nameJa": "かぐら",
       "nameZh": "かぐら (神樂)",
-      "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
+      "note": "tenki.jp 狀況：滑走可，雪質：粉雪",
       "officialUrl": "https://www.princehotels.co.jp/ski/kagura/",
       "pinned": false,
-      "snowBaseCm": 40,
-      "snowTopCm": 80,
+      "snowBaseCm": null,
+      "snowTopCm": 70,
       "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13117/",
       "sources": [
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13117/"
-        },
-        {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
         },
         {
           "label": "SnowJapan",
@@ -257,18 +249,18 @@
     {
       "coursesOpen": null,
       "coursesTotal": 24,
-      "forecast3dCm": 37,
-      "forecast7dCm": 112,
+      "forecast3dCm": 39,
+      "forecast7dCm": 115,
       "id": "naeba",
       "liftsOpen": null,
       "liftsTotal": 12,
       "liveCamUrl": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
       "nameJa": "苗場",
       "nameZh": "苗場",
-      "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
+      "note": "tenki.jp 狀況：一部滑走可",
       "officialUrl": "https://www.princehotels.co.jp/ski/naeba/",
       "pinned": false,
-      "snowBaseCm": null,
+      "snowBaseCm": 20,
       "snowTopCm": 40,
       "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13114/",
@@ -278,8 +270,8 @@
           "url": "https://tenki.jp/season/ski/4/18/13114/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
+          "label": "SnowJapan",
+          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
         }
       ],
       "status": "open",
@@ -289,15 +281,15 @@
     {
       "coursesOpen": null,
       "coursesTotal": 8,
-      "forecast3dCm": 78,
-      "forecast7dCm": 198,
+      "forecast3dCm": 80,
+      "forecast7dCm": 210,
       "id": "yuzawa-kogen",
       "liftsOpen": null,
       "liftsTotal": 5,
       "liveCamUrl": "https://www.yuzawakogen.com/live_camera/",
       "nameJa": "湯沢高原",
       "nameZh": "湯沢高原",
-      "note": "越後湯沢観光ナビ 狀況：一部可能",
+      "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
       "officialUrl": "https://www.yuzawakogen.com/",
       "pinned": false,
       "snowBaseCm": null,
@@ -308,10 +300,6 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13119/"
-        },
-        {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
         }
       ],
       "status": "open",
@@ -322,7 +310,7 @@
       "coursesOpen": null,
       "coursesTotal": 8,
       "forecast3dCm": 65,
-      "forecast7dCm": 181,
+      "forecast7dCm": 186,
       "id": "naspa",
       "liftsOpen": null,
       "liftsTotal": 5,
@@ -342,30 +330,26 @@
           "url": "https://tenki.jp/season/ski/4/18/13161/"
         },
         {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
-        },
-        {
           "label": "官網",
           "url": "https://www.naspa.co.jp/ski/"
         }
       ],
       "status": "delayed",
       "tempHighC": 6,
-      "tempLowC": -4
+      "tempLowC": -5
     },
     {
       "coursesOpen": null,
       "coursesTotal": 1,
-      "forecast3dCm": 58,
-      "forecast7dCm": 165,
+      "forecast3dCm": 57,
+      "forecast7dCm": 170,
       "id": "ipponsugi",
       "liftsOpen": null,
       "liftsTotal": null,
       "liveCamUrl": null,
       "nameJa": "湯沢一本杉",
       "nameZh": "一本杉",
-      "note": "越後湯沢観光ナビ 狀況：一部可能",
+      "note": "tenki.jp 狀況：一部滑走可，雪質：ザラ雪",
       "officialUrl": "https://www.ipponsugi.net/",
       "pinned": false,
       "snowBaseCm": null,
@@ -376,28 +360,24 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/10222/"
-        },
-        {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
         }
       ],
       "status": "open",
       "tempHighC": 7,
-      "tempLowC": -4
+      "tempLowC": -5
     },
     {
       "coursesOpen": null,
       "coursesTotal": 17,
       "forecast3dCm": 63,
-      "forecast7dCm": 178,
+      "forecast7dCm": 186,
       "id": "yuzawa-nakazato",
       "liftsOpen": null,
       "liftsTotal": 6,
       "liveCamUrl": null,
       "nameJa": "湯沢中里",
       "nameZh": "湯沢中里",
-      "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
+      "note": "tenki.jp 狀況：一部滑走可",
       "officialUrl": "https://www.yuzawa-nakazato.com/winter/",
       "pinned": false,
       "snowBaseCm": null,
@@ -408,14 +388,10 @@
         {
           "label": "tenki.jp",
           "url": "https://tenki.jp/season/ski/4/18/13112/"
-        },
-        {
-          "label": "越後湯沢観光ナビ",
-          "url": "https://www.e-yuzawa.gr.jp/ski-print/"
         }
       ],
       "status": "open",
-      "tempHighC": 5,
+      "tempHighC": 6,
       "tempLowC": -6
     },
     {
@@ -449,19 +425,19 @@
     {
       "coursesOpen": null,
       "coursesTotal": 11,
-      "forecast3dCm": 63,
-      "forecast7dCm": 180,
+      "forecast3dCm": 64,
+      "forecast7dCm": 189,
       "id": "yuzawa-park",
       "liftsOpen": null,
       "liftsTotal": 6,
       "liveCamUrl": null,
       "nameJa": "湯沢パーク",
       "nameZh": "湯沢パーク",
-      "note": "tenki.jp 狀況：オープン前",
+      "note": "tenki.jp 狀況：一部滑走可，雪質：粉雪",
       "officialUrl": "https://www.park-resort.com/ski/",
       "pinned": false,
       "snowBaseCm": null,
-      "snowTopCm": null,
+      "snowTopCm": 15,
       "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13121/",
       "sources": [
@@ -470,17 +446,17 @@
           "url": "https://tenki.jp/season/ski/4/18/13121/"
         }
       ],
-      "status": "delayed",
+      "status": "open",
       "tempHighC": 6,
       "tempLowC": -4
     },
     {
-      "coursesOpen": null,
+      "coursesOpen": 4,
       "coursesTotal": 22,
       "forecast3dCm": 80,
-      "forecast7dCm": 214,
+      "forecast7dCm": 219,
       "id": "joetsu-kokusai",
-      "liftsOpen": null,
+      "liftsOpen": 7,
       "liftsTotal": 19,
       "liveCamUrl": null,
       "nameJa": "上越国際",
@@ -500,6 +476,10 @@
         {
           "label": "官網",
           "url": "https://jkokusai.co.jp/ski/gelande/"
+        },
+        {
+          "label": "SnowJapan",
+          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
         }
       ],
       "status": "open",
