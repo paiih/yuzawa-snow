@@ -148,7 +148,7 @@ const snowDetail = (base, top) => {
   return "積雪 —";
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mdhm = s => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(s || ""); return m ? m[1] + "/" + m[2] + " " + m[3] : "—"; };
+const mdhm = s => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})$/.exec(s || ""); return m ? m[1] + "/" + m[2] + " " + m[3] + " JST" : "—"; };
 
 fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
   document.getElementById("updated").textContent = "更新時間：" + d.asOfJst + " JST";
