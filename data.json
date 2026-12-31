@@ -1,5 +1,5 @@
 {
-  "asOfJst": "2026-12-31 18:30",
+  "asOfJst": "2026-12-31 21:30",
   "forecast": [
     {
       "date": "2027-01-01",
@@ -10,14 +10,14 @@
     },
     {
       "date": "2027-01-02",
-      "snowfallCm": 58,
-      "tempHighC": -3,
+      "snowfallCm": 59,
+      "tempHighC": -2,
       "tempLowC": -6,
       "weather": "雪"
     },
     {
       "date": "2027-01-03",
-      "snowfallCm": 53,
+      "snowfallCm": 52,
       "tempHighC": -4,
       "tempLowC": -6,
       "weather": "雪"
@@ -51,7 +51,7 @@
       "weather": "雪"
     }
   ],
-  "forecastPublishedAtJst": "2026-12-31 16:00",
+  "forecastPublishedAtJst": "2026-12-31 18:00",
   "forecastSourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
   "resorts": [
     {
@@ -91,12 +91,12 @@
       "tempLowC": -5
     },
     {
-      "coursesOpen": 10,
+      "coursesOpen": 0,
       "coursesTotal": 16,
-      "forecast3dCm": 126,
-      "forecast7dCm": 170,
+      "forecast3dCm": 125,
+      "forecast7dCm": 169,
       "id": "kandatsu",
-      "liftsOpen": 3,
+      "liftsOpen": 0,
       "liftsTotal": 6,
       "liveCamUrl": "https://www.kandatsu.com/live/",
       "nameJa": "神立高原",
@@ -105,7 +105,7 @@
       "officialUrl": "https://www.kandatsu.com/",
       "pinned": true,
       "snowBaseCm": null,
-      "snowTopCm": 25,
+      "snowTopCm": 60,
       "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13151/",
       "sources": [
@@ -114,12 +114,12 @@
           "url": "https://tenki.jp/season/ski/4/18/13151/"
         },
         {
-          "label": "SnowJapan",
-          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
+          "label": "官網",
+          "url": "https://www.kandatsu.com/"
         }
       ],
       "status": "open",
-      "tempHighC": 1,
+      "tempHighC": 0,
       "tempLowC": -6
     },
     {
@@ -157,8 +157,8 @@
     {
       "coursesOpen": 8,
       "coursesTotal": 23,
-      "forecast3dCm": 162,
-      "forecast7dCm": 229,
+      "forecast3dCm": 163,
+      "forecast7dCm": 230,
       "id": "ishiuchi",
       "liftsOpen": 6,
       "liftsTotal": 14,
@@ -185,8 +185,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 12,
-      "forecast3dCm": 141,
-      "forecast7dCm": 190,
+      "forecast3dCm": 142,
+      "forecast7dCm": 191,
       "id": "gala",
       "liftsOpen": null,
       "liftsTotal": 9,
@@ -213,8 +213,8 @@
     {
       "coursesOpen": 23,
       "coursesTotal": 32,
-      "forecast3dCm": 98,
-      "forecast7dCm": 127,
+      "forecast3dCm": 101,
+      "forecast7dCm": 130,
       "id": "kagura",
       "liftsOpen": 13,
       "liftsTotal": 19,
@@ -239,14 +239,14 @@
         }
       ],
       "status": "open",
-      "tempHighC": -3,
+      "tempHighC": -2,
       "tempLowC": -9
     },
     {
       "coursesOpen": 5,
       "coursesTotal": 24,
-      "forecast3dCm": 81,
-      "forecast7dCm": 97,
+      "forecast3dCm": 83,
+      "forecast7dCm": 99,
       "id": "naeba",
       "liftsOpen": 6,
       "liftsTotal": 12,
@@ -277,8 +277,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 8,
-      "forecast3dCm": 141,
-      "forecast7dCm": 190,
+      "forecast3dCm": 142,
+      "forecast7dCm": 191,
       "id": "yuzawa-kogen",
       "liftsOpen": null,
       "liftsTotal": 5,
@@ -337,8 +337,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 1,
-      "forecast3dCm": 136,
-      "forecast7dCm": 187,
+      "forecast3dCm": 138,
+      "forecast7dCm": 189,
       "id": "ipponsugi",
       "liftsOpen": null,
       "liftsTotal": null,
@@ -425,8 +425,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 11,
-      "forecast3dCm": 140,
-      "forecast7dCm": 189,
+      "forecast3dCm": 141,
+      "forecast7dCm": 190,
       "id": "yuzawa-park",
       "liftsOpen": null,
       "liftsTotal": 6,
@@ -453,8 +453,8 @@
     {
       "coursesOpen": 8,
       "coursesTotal": 22,
-      "forecast3dCm": 166,
-      "forecast7dCm": 243,
+      "forecast3dCm": 165,
+      "forecast7dCm": 242,
       "id": "joetsu-kokusai",
       "liftsOpen": 10,
       "liftsTotal": 19,
