@@ -1,64 +1,64 @@
 {
-  "asOfJst": "2026-12-31 08:30",
+  "asOfJst": "2026-12-31 11:30",
   "forecast": [
     {
       "date": "2027-01-01",
-      "snowfallCm": 44,
+      "snowfallCm": 45,
       "tempHighC": 2,
       "tempLowC": -6,
       "weather": "雪"
     },
     {
       "date": "2027-01-02",
-      "snowfallCm": 61,
+      "snowfallCm": 56,
       "tempHighC": -3,
       "tempLowC": -6,
       "weather": "雪"
     },
     {
       "date": "2027-01-03",
-      "snowfallCm": 49,
+      "snowfallCm": 54,
       "tempHighC": -4,
-      "tempLowC": -6,
+      "tempLowC": -5,
       "weather": "雪"
     },
     {
       "date": "2027-01-04",
-      "snowfallCm": 17,
-      "tempHighC": 1,
-      "tempLowC": -8,
-      "weather": "雪"
+      "snowfallCm": 7,
+      "tempHighC": 0,
+      "tempLowC": -7,
+      "weather": "陰後雪"
     },
     {
       "date": "2027-01-05",
-      "snowfallCm": 26,
+      "snowfallCm": 28,
       "tempHighC": -1,
       "tempLowC": -6,
       "weather": "雪"
     },
     {
       "date": "2027-01-06",
-      "snowfallCm": 20,
-      "tempHighC": -1,
+      "snowfallCm": 9,
+      "tempHighC": 0,
       "tempLowC": -7,
       "weather": "雪"
     },
     {
       "date": "2027-01-07",
-      "snowfallCm": 23,
+      "snowfallCm": 22,
       "tempHighC": -3,
-      "tempLowC": -8,
+      "tempLowC": -9,
       "weather": "雪"
     }
   ],
-  "forecastPublishedAtJst": "2026-12-31 06:00",
+  "forecastPublishedAtJst": "2026-12-31 08:00",
   "forecastSourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
   "resorts": [
     {
       "coursesOpen": null,
       "coursesTotal": 20,
-      "forecast3dCm": 154,
-      "forecast7dCm": 240,
+      "forecast3dCm": 155,
+      "forecast7dCm": 221,
       "id": "iwappara",
       "liftsOpen": 4,
       "liftsTotal": 9,
@@ -70,7 +70,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": 45,
-      "snowfall24hCm": 5,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13113/",
       "sources": [
         {
@@ -91,12 +91,12 @@
       "tempLowC": -5
     },
     {
-      "coursesOpen": 10,
+      "coursesOpen": 0,
       "coursesTotal": 16,
       "forecast3dCm": 131,
-      "forecast7dCm": 191,
+      "forecast7dCm": 179,
       "id": "kandatsu",
-      "liftsOpen": 3,
+      "liftsOpen": 0,
       "liftsTotal": 6,
       "liveCamUrl": "https://www.kandatsu.com/live/",
       "nameJa": "神立高原",
@@ -106,7 +106,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": 60,
-      "snowfall24hCm": 5,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13151/",
       "sources": [
         {
@@ -114,19 +114,19 @@
           "url": "https://tenki.jp/season/ski/4/18/13151/"
         },
         {
-          "label": "SnowJapan",
-          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
+          "label": "官網",
+          "url": "https://www.kandatsu.com/"
         }
       ],
       "status": "open",
       "tempHighC": 4,
-      "tempLowC": -5
+      "tempLowC": -6
     },
     {
       "coursesOpen": null,
       "coursesTotal": 26,
       "forecast3dCm": 153,
-      "forecast7dCm": 240,
+      "forecast7dCm": 217,
       "id": "maiko",
       "liftsOpen": null,
       "liftsTotal": 10,
@@ -138,7 +138,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": 75,
-      "snowfall24hCm": 6,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13124/",
       "sources": [
         {
@@ -157,8 +157,8 @@
     {
       "coursesOpen": 8,
       "coursesTotal": 23,
-      "forecast3dCm": 163,
-      "forecast7dCm": 262,
+      "forecast3dCm": 167,
+      "forecast7dCm": 240,
       "id": "ishiuchi",
       "liftsOpen": 6,
       "liftsTotal": 14,
@@ -170,7 +170,7 @@
       "pinned": true,
       "snowBaseCm": null,
       "snowTopCm": 80,
-      "snowfall24hCm": 6,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13122/",
       "sources": [
         {
@@ -180,13 +180,13 @@
       ],
       "status": "open",
       "tempHighC": 4,
-      "tempLowC": -4
+      "tempLowC": -5
     },
     {
       "coursesOpen": null,
       "coursesTotal": 12,
-      "forecast3dCm": 145,
-      "forecast7dCm": 222,
+      "forecast3dCm": 147,
+      "forecast7dCm": 205,
       "id": "gala",
       "liftsOpen": null,
       "liftsTotal": 9,
@@ -198,7 +198,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 110,
-      "snowfall24hCm": 2,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13155/",
       "sources": [
         {
@@ -206,8 +206,8 @@
           "url": "https://tenki.jp/season/ski/4/18/13155/"
         },
         {
-          "label": "SnowJapan",
-          "url": "https://www.snowjapan.com/daily-snow-and-weather-reports/yuzawa-now-latest-report"
+          "label": "官網",
+          "url": "https://gala.co.jp/winter/"
         }
       ],
       "status": "open",
@@ -217,8 +217,8 @@
     {
       "coursesOpen": 23,
       "coursesTotal": 32,
-      "forecast3dCm": 104,
-      "forecast7dCm": 144,
+      "forecast3dCm": 105,
+      "forecast7dCm": 135,
       "id": "kagura",
       "liftsOpen": 13,
       "liftsTotal": 19,
@@ -228,8 +228,8 @@
       "note": "tenki.jp 狀況：滑走可，雪質：粉雪",
       "officialUrl": "https://www.princehotels.co.jp/ski/kagura/",
       "pinned": false,
-      "snowBaseCm": 50,
-      "snowTopCm": 90,
+      "snowBaseCm": null,
+      "snowTopCm": 70,
       "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13117/",
       "sources": [
@@ -244,13 +244,13 @@
       ],
       "status": "open",
       "tempHighC": -1,
-      "tempLowC": -8
+      "tempLowC": -9
     },
     {
       "coursesOpen": 5,
       "coursesTotal": 24,
-      "forecast3dCm": 87,
-      "forecast7dCm": 105,
+      "forecast3dCm": 89,
+      "forecast7dCm": 107,
       "id": "naeba",
       "liftsOpen": 6,
       "liftsTotal": 12,
@@ -262,7 +262,7 @@
       "pinned": false,
       "snowBaseCm": 20,
       "snowTopCm": 40,
-      "snowfall24hCm": 1,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13114/",
       "sources": [
         {
@@ -276,13 +276,13 @@
       ],
       "status": "open",
       "tempHighC": -1,
-      "tempLowC": -8
+      "tempLowC": -9
     },
     {
       "coursesOpen": null,
       "coursesTotal": 8,
-      "forecast3dCm": 145,
-      "forecast7dCm": 222,
+      "forecast3dCm": 147,
+      "forecast7dCm": 205,
       "id": "yuzawa-kogen",
       "liftsOpen": null,
       "liftsTotal": 5,
@@ -294,7 +294,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 50,
-      "snowfall24hCm": 2,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13119/",
       "sources": [
         {
@@ -309,8 +309,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 8,
-      "forecast3dCm": 142,
-      "forecast7dCm": 221,
+      "forecast3dCm": 144,
+      "forecast7dCm": 204,
       "id": "naspa",
       "liftsOpen": null,
       "liftsTotal": 5,
@@ -322,7 +322,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 30,
-      "snowfall24hCm": 2,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13161/",
       "sources": [
         {
@@ -335,14 +335,14 @@
         }
       ],
       "status": "open",
-      "tempHighC": 7,
-      "tempLowC": -3
+      "tempHighC": 6,
+      "tempLowC": -4
     },
     {
       "coursesOpen": null,
       "coursesTotal": 1,
-      "forecast3dCm": 140,
-      "forecast7dCm": 217,
+      "forecast3dCm": 141,
+      "forecast7dCm": 201,
       "id": "ipponsugi",
       "liftsOpen": null,
       "liftsTotal": null,
@@ -354,7 +354,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 25,
-      "snowfall24hCm": 2,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/10222/",
       "sources": [
         {
@@ -364,13 +364,13 @@
       ],
       "status": "open",
       "tempHighC": 7,
-      "tempLowC": -3
+      "tempLowC": -4
     },
     {
       "coursesOpen": null,
       "coursesTotal": 17,
       "forecast3dCm": 141,
-      "forecast7dCm": 211,
+      "forecast7dCm": 194,
       "id": "yuzawa-nakazato",
       "liftsOpen": null,
       "liftsTotal": 6,
@@ -382,7 +382,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 40,
-      "snowfall24hCm": 5,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13112/",
       "sources": [
         {
@@ -396,7 +396,7 @@
       ],
       "status": "open",
       "tempHighC": 6,
-      "tempLowC": -4
+      "tempLowC": -5
     },
     {
       "coursesOpen": null,
@@ -429,8 +429,8 @@
     {
       "coursesOpen": null,
       "coursesTotal": 11,
-      "forecast3dCm": 141,
-      "forecast7dCm": 212,
+      "forecast3dCm": 142,
+      "forecast7dCm": 196,
       "id": "yuzawa-park",
       "liftsOpen": null,
       "liftsTotal": 6,
@@ -442,7 +442,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 50,
-      "snowfall24hCm": 5,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13121/",
       "sources": [
         {
@@ -457,8 +457,8 @@
     {
       "coursesOpen": 8,
       "coursesTotal": 22,
-      "forecast3dCm": 159,
-      "forecast7dCm": 273,
+      "forecast3dCm": 164,
+      "forecast7dCm": 247,
       "id": "joetsu-kokusai",
       "liftsOpen": 10,
       "liftsTotal": 19,
@@ -470,7 +470,7 @@
       "pinned": false,
       "snowBaseCm": null,
       "snowTopCm": 70,
-      "snowfall24hCm": 7,
+      "snowfall24hCm": 0,
       "sourceUrl": "https://tenki.jp/season/ski/4/18/13125/",
       "sources": [
         {
@@ -483,7 +483,7 @@
         }
       ],
       "status": "open",
-      "tempHighC": 4,
+      "tempHighC": 3,
       "tempLowC": -5
     }
   ],
